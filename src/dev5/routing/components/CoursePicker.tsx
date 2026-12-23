@@ -1,60 +1,43 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { CourseRef } from "../types";
-import { s } from "../styles";
+import SelectList, { PickItem } from "./SelectList";
 
 interface Props {
   courses: CourseRef[];                       // everything the manager can pick from
-  selectedIds: Set<string>;                   // currently ticked
-  savedIds?: Set<string>;                     // already saved in the group being edited
+  selectedIds: Set<string>;                   // courses currently added
+  savedIds?: Set<string>;                     // courses already saved in the group being edited
   otherGroups?: Record<string, string[]>;     // courseId -> names of OTHER groups that contain it
   onChange: (ids: Set<string>) => void;
 }
 
-/** Searchable multi-select course list. Search matches course name or code. */
+/**
+ * Course list with search (name or code).
+ * - "Saved in this group" (green) = this course is already stored in the group being edited
+ * - "Also in: X" (amber)        = the course belongs to another group; it can still be added
+ */
 export default function CoursePicker({ courses, selectedIds, savedIds, otherGroups, onChange }: Props) {
-  const [q, setQ] = useState("");
-
-  const shown = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t) return courses;
-    return courses.filter((c) => (c.courseName ?? "").toLowerCase().includes(t) || (c.courseCode ?? "").toLowerCase().includes(t));
-  }, [q, courses]);
-
-  function toggle(id: string) {
-    const next = new Set(selectedIds);
-    next.has(id) ? next.delete(id) : next.add(id);
-    onChange(next);
-  }
-  function setShown(on: boolean) {
-    const next = new Set(selectedIds);
-    shown.forEach((c) => (on ? next.add(c.courseId) : next.delete(c.courseId)));
-    onChange(next);
-  }
+  const items: PickItem[] = useMemo(
+    () =>
+      courses.map((c) => {
+        const others = otherGroups?.[c.courseId] ?? [];
+        const tags: PickItem["tags"] = [];
+        if (savedIds?.has(c.courseId)) tags.push({ text: "Saved in this group", tone: "green" });
+        if (others.length > 0) tags.push({ text: `Also in: ${others.join(", ")}`, tone: "amber" });
+        return { id: c.courseId, title: c.courseName || c.courseId, subtitle: c.courseCode || undefined, tags };
+      }),
+    [courses, savedIds, otherGroups]
+  );
 
   return (
-    <div>
-      <input style={s.input} placeholder="Search by course name or code" value={q} onChange={(e) => setQ(e.target.value)} />
-      <div style={{ ...s.row, marginBottom: 6 }}>
-        <button type="button" style={s.btn} onClick={() => setShown(true)}>Select all shown</button>
-        <button type="button" style={s.btn} onClick={() => setShown(false)}>Clear shown</button>
-        <span style={s.muted}>{selectedIds.size} selected</span>
-      </div>
-      <div style={s.list}>
-        {shown.length === 0 && <div style={{ padding: 10, ...s.muted }}>No courses found</div>}
-        {shown.map((c) => {
-          const others = otherGroups?.[c.courseId] ?? [];
-          return (
-            <label key={c.courseId} style={s.item}>
-              <input type="checkbox" checked={selectedIds.has(c.courseId)} onChange={() => toggle(c.courseId)} />
-              <strong>{c.courseCode || c.courseId}</strong>
-              <span>{c.courseName}</span>
-              {savedIds?.has(c.courseId) && <span style={s.badgeGreen}>Already in this group</span>}
-              {others.length > 0 && <span style={s.badgeAmber}>Also in: {others.join(", ")}</span>}
-            </label>
-          );
-        })}
-      </div>
-    </div>
+    <SelectList
+      items={items}
+      selected={selectedIds}
+      onChange={onChange}
+      searchPlaceholder="Search by course name or code"
+      noun="course"
+      emptyText="No courses available from the catalogue"
+      bulk
+    />
   );
 }
