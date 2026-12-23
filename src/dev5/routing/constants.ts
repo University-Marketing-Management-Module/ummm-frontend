@@ -14,6 +14,7 @@ export const NAV_TABS = [
   { key: "counsellor", href: "/staff/counsellor-groups", label: "Counsellor Groups" },
   { key: "workload", href: "/staff/workload", label: "Workload" },
   { key: "flags", href: "/staff/flags", label: "Flag Review" },
+  { key: "audit", href: "/staff/audit", label: "Audit Log" }
 ] as const;
 
 export type TabKey = (typeof NAV_TABS)[number]["key"];

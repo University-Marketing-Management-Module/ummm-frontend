@@ -271,7 +271,7 @@ export default function CounsellorGroupsPage() {
                   searchPlaceholder="Search course groups" noun="course group" bulk />
               )}
               {!loading && courseGroups.length === 0 && (
-                <p className={s.fieldHint}>Create them first on the <Link href="/course-groups">Course Groups page</Link>.</p>
+                <p className={s.fieldHint}>Create them first on the <Link href="/staff/course-groups">Course Groups page</Link>.</p>
               )}
 
               {/* optional: individual courses */}
