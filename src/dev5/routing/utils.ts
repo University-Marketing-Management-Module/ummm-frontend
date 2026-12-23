@@ -1,5 +1,5 @@
 import { REASON_MAX, REF_NO_MAX } from "./constants";
-import type { Workload } from "./workloadTypes";
+import type { Workload } from "./types";
 
 /** Returns a message for the first invalid field, or "" when the form is valid. */
 export function validateReassign(refNo: string, counsellorId: string, reason: string): string {

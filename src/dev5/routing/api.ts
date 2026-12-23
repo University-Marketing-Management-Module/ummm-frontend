@@ -1,8 +1,10 @@
-
+// All Dev5 routing backend calls.
+import { PAGE_SIZE } from "./constants";
 import { MOCK_COURSES, MOCK_STAFF } from "./mock";
 import { authApi as api } from "./session";
 import type {
   CounsellorGroup, CounsellorGroupInput, CourseGroup, CourseGroupInput, CourseRef, StaffUser,
+  Flag, FlagDecision, FlagPage, FlagStatus, HistoryEntry, Workload,
 } from "./types";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
@@ -48,3 +50,25 @@ export const deleteCourseGroup = (id: number) => api<void>(`/course-groups/${id}
 export const listCounsellorGroups = () => api<CounsellorGroup[]>("/counsellor-groups");
 export const createCounsellorGroup = (b: CounsellorGroupInput) => api<CounsellorGroup>("/counsellor-groups", { method: "POST", body: JSON.stringify(b) });
 export const updateCounsellorGroup = (id: number, b: CounsellorGroupInput) => api<CounsellorGroup>(`/counsellor-groups/${id}`, { method: "PUT", body: JSON.stringify(b) });
+
+// ----- workload -----
+export const getWorkload = () => api<Workload[]>("/workload");
+
+export const getHistory = (refNo: string) =>
+  api<HistoryEntry[]>(`/assignments/${encodeURIComponent(refNo)}/history`);
+
+export const reassign = (refNo: string, counsellorId: number, reason: string) =>
+  api<void>(`/assignments/${encodeURIComponent(refNo)}`, {
+    method: "PUT",
+    body: JSON.stringify({ counsellorId, reason }),
+  });
+
+// ----- flags -----
+export const listFlags = (status: FlagStatus, page: number) =>
+  api<FlagPage>(`/flags?status=${status}&page=${page}&size=${PAGE_SIZE}`);
+
+export const reviewFlag = (id: number, decision: FlagDecision, note: string) =>
+  api<Flag>(`/flags/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ decision, note: note.trim() || null }),
+  });

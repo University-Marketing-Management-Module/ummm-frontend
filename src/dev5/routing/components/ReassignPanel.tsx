@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { COUNSELLOR_ROLE, REASON_MAX, REF_NO_MAX } from "../constants";
 import s from "../groups.module.css";
 import { staffName, validateReassign } from "../utils";
-import { getHistory, reassign } from "../workloadApi";
-import type { HistoryEntry, Workload } from "../workloadTypes";
+import { getHistory, reassign } from "../api";
+import type { HistoryEntry, Workload } from "../types";
 import { ErrorBox, explainError, type FriendlyError } from "./Ui";
 
 interface Props {

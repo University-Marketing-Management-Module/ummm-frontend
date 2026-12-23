@@ -1,4 +1,6 @@
 "use client";
+// SCREEN: shared-contact review. API: /flags.
+// TODO: move state into hooks/, replace CSS module with Tailwind and shared components.
 import { useCallback, useState } from "react";
 import FlagCard from "../components/FlagCard";
 import SignInCard from "../components/SignInCard";
@@ -6,10 +8,11 @@ import {
   EmptyState, ErrorBox, ListSkeleton, PageHeader, Toast, explainError, useToast,
 } from "../components/Ui";
 import { FLAG_STATUS_LABELS, PAGE_SIZE } from "../constants";
-import { listFlags, reviewFlag, type Flag, type FlagDecision, type FlagStatus } from "../flagApi";
+import { listFlags, reviewFlag } from "../api";
+import type { Flag, FlagDecision, FlagStatus } from "../types";
 import s from "../groups.module.css";
 import { pageCount } from "../paging";
-import { useProtectedData } from "../useProtectedData";
+import { useProtectedData } from "../hooks/useProtectedData";
 
 /** Staff decide whether enquiries sharing contact details are the same person. */
 export default function FlagReviewPage() {

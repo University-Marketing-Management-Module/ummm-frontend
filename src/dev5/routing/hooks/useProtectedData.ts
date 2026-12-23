@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { explainError, type FriendlyError } from "./components/Ui";
-import { HTTP_UNAUTHORIZED } from "./constants";
-import { signOut } from "./session";
+import { explainError, type FriendlyError } from "../components/Ui";
+import { HTTP_UNAUTHORIZED } from "../constants";
+import { signOut } from "../session";
 
 /** Loads data that needs a login. `loader` must be stable (module function or useCallback). */
 export function useProtectedData<T>(loader: () => Promise<T>) {

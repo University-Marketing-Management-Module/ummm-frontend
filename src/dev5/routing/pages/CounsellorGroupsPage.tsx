@@ -1,4 +1,6 @@
 "use client";
+// SCREEN: counsellor group management. API: /counsellor-groups.
+// TODO: move state into hooks/, replace CSS module with Tailwind and shared components.
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CoursePicker from "../components/CoursePicker";

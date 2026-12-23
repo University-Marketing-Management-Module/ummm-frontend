@@ -1,4 +1,6 @@
 "use client";
+// SCREEN: counsellor workload and reassign. API: /workload, /assignments.
+// TODO: move state into hooks/, replace CSS module with Tailwind and shared components.
 import { useCallback, useEffect, useState } from "react";
 import ReassignPanel from "../components/ReassignPanel";
 import SignInCard from "../components/SignInCard";
@@ -10,8 +12,8 @@ import { HTTP_UNAUTHORIZED } from "../constants";
 import s from "../groups.module.css";
 import { signOut } from "../session";
 import { staffName } from "../utils";
-import { getWorkload } from "../workloadApi";
-import type { Workload } from "../workloadTypes";
+import { getWorkload } from "../api";
+import type { Workload } from "../types";
 
 /** Shows who holds which enquiries and lets the manager move them. */
 export default function WorkloadPage() {

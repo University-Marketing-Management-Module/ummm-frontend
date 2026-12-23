@@ -10,10 +10,10 @@ export const NOTE_MAX = 500;
 
 /** Tabs shown on every Dev 5 screen. Add new screens here. */
 export const NAV_TABS = [
-  { key: "course", href: "/course-groups", label: "Course Groups" },
-  { key: "counsellor", href: "/counsellor-groups", label: "Counsellor Groups" },
-  { key: "workload", href: "/workload", label: "Workload" },
-  { key: "flags", href: "/flags", label: "Flag Review" },
+  { key: "course", href: "/staff/course-groups", label: "Course Groups" },
+  { key: "counsellor", href: "/staff/counsellor-groups", label: "Counsellor Groups" },
+  { key: "workload", href: "/staff/workload", label: "Workload" },
+  { key: "flags", href: "/staff/flags", label: "Flag Review" },
 ] as const;
 
 export type TabKey = (typeof NAV_TABS)[number]["key"];

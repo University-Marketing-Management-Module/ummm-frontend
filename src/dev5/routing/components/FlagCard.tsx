@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FLAG_STATUS_LABELS, NOTE_MAX } from "../constants";
-import type { Flag, FlagDecision } from "../flagApi";
+import type { Flag, FlagDecision } from "../types";
 import s from "../groups.module.css";
 
 interface Props {

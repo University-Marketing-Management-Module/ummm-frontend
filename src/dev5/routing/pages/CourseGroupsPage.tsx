@@ -1,4 +1,6 @@
 "use client";
+// SCREEN: course group management. API: /course-groups.
+// TODO: move state into hooks/, replace CSS module with Tailwind and shared components.
 import { useEffect, useMemo, useRef, useState } from "react";
 import CoursePicker from "../components/CoursePicker";
 import { EmptyState, ErrorBox, ListSkeleton, PageHeader, Switch, Toast, explainError, useToast } from "../components/Ui";
