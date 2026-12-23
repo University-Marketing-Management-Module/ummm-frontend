@@ -1,5 +1,6 @@
-import { api } from "../../shared/lib/api-client";
+
 import { MOCK_COURSES, MOCK_STAFF } from "./mock";
+import { authApi as api } from "./session";
 import type {
   CounsellorGroup, CounsellorGroupInput, CourseGroup, CourseGroupInput, CourseRef, StaffUser,
 } from "./types";

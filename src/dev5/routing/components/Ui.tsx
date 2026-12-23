@@ -3,16 +3,21 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errMsg } from "../api";
 import s from "../groups.module.css";
+import { NAV_TABS, type TabKey } from "../constants";
 
 /* ============================================================
    PageHeader: title, one-line help text, and tabs to switch pages
    ============================================================ */
-export function PageHeader({ title, subtitle, active }: { title: string; subtitle: string; active: "course" | "counsellor" }) {
+export function PageHeader({ title, subtitle, active }: { title: string; subtitle: string; active: TabKey }) {
   return (
     <header className={s.header}>
       <nav className={s.tabs}>
-        <Link href="/course-groups" className={`${s.tab} ${active === "course" ? s.tabActive : ""}`}>Course Groups</Link>
-        <Link href="/counsellor-groups" className={`${s.tab} ${active === "counsellor" ? s.tabActive : ""}`}>Counsellor Groups</Link>
+        {NAV_TABS.map((tab) => (
+          <Link key={tab.key} href={tab.href}
+            className={`${s.tab} ${active === tab.key ? s.tabActive : ""}`}>
+            {tab.label}
+          </Link>
+        ))}
       </nav>
       <h1 className={s.title}>{title}</h1>
       <p className={s.subtitle}>{subtitle}</p>
