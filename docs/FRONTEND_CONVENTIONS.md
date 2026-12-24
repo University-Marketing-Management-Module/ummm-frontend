@@ -51,7 +51,7 @@ import { api, buildQuery } from "@/shared/lib/api-client";
 import type { PageResponse } from "@/shared/types/api";
 
 export const getCampaigns = (active?: boolean) =>
-        api<PageResponse<Campaign>>("/campaigns" + buildQuery({ active }));
+  api<PageResponse<Campaign>>("/campaigns" + buildQuery({ active }));
 ```
 - If someone is logged in, the access token is added automatically. You do not pass `token`.
 - Guests (no login) pass their token: `{ linkToken }` or `{ otpToken }`.
