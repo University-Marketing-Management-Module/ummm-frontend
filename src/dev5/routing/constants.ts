@@ -14,7 +14,8 @@ export const NAV_TABS = [
   { key: "counsellor", href: "/staff/counsellor-groups", label: "Counsellor Groups" },
   { key: "workload", href: "/staff/workload", label: "Workload" },
   { key: "flags", href: "/staff/flags", label: "Flag Review" },
-  { key: "audit", href: "/staff/audit", label: "Audit Log" }
+  { key: "audit", href: "/staff/audit", label: "Audit Log" },
+  { key: "enquiries", href: "/staff/enquiries", label: "Enquiries" }
 ] as const;
 
 export type TabKey = (typeof NAV_TABS)[number]["key"];
@@ -24,3 +25,8 @@ export const FLAG_STATUS_LABELS = {
   KEPT_SEPARATE: "Kept separate",
   LINKED: "Linked",
 } as const;
+
+// (b) Add at bottom: starting value, also used by the Clear button
+export const EMPTY_ENQUIRY_FILTERS = {
+  source: "", programme: "", entryPath: "", status: "", year: "", intake: "",
+};

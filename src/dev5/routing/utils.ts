@@ -14,3 +14,17 @@ export function validateReassign(refNo: string, counsellorId: string, reason: st
 /** Name to show for a staff member. */
 export const staffName = (rows: Workload[], id: number) =>
   rows.find((r) => r.staffId === id)?.displayName ?? `Staff ${id}`;
+
+// Year is optional, but if typed it must be 4 digits. "" means no error.
+export function validateYear(year: string): string {
+  return !year.trim() || /^\d{4}$/.test(year.trim()) ? "" : "Year must be 4 digits.";
+}
+
+// Turns filters into ?key=value, skipping empty boxes
+export function filterParams(filters: object): URLSearchParams {
+  const query = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (String(value).trim()) query.set(key, String(value).trim());
+  });
+  return query;
+}
