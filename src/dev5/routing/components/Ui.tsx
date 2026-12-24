@@ -81,7 +81,11 @@ export function explainError(e: unknown): FriendlyError {
     return { message, hint: "Each person can be added to a group only once." };
   if (m.includes("required"))
     return { message, hint: "Fill in the missing field and save again." };
-  return { message };
+  const status = (e as { status?: number })?.status;
+  if (status === 403) return { message: "You do not have permission to do this.", hint: "Ask an administrator for access." };
+  if (status === 409) return { message: "This was already done.", hint: "Refresh the page to see the latest information." };
+  if (status === 400) return { message: "Some details are not valid.", hint: "Check the fields and try again." };
+  return { message: "Something went wrong on our side.", hint: "Please try again in a moment." };
 }
 
 export function ErrorBox({ error, onClose }: { error: FriendlyError | null; onClose?: () => void }) {

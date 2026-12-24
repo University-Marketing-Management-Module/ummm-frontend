@@ -1,6 +1,8 @@
 "use client";
 // SCREEN: manager enquiry list. API: /manager/enquiries and export.csv
+import Link from "next/link";
 import { useState } from "react";
+import { useEnquiryOptions } from "../hooks/useEnquiryOptions";
 import { Button, ErrorMessage, Spinner, Table, TextInput, type Column } from "@/shared/components";
 import SignInCard from "../components/SignInCard";
 import { PageHeader } from "../components/Ui";
@@ -28,6 +30,9 @@ const COLUMNS: Column<ManagerEnquiry>[] = [
   { header: "Source", render: (e) => e.source ?? "-" },
   { header: "Entry path", render: (e) => e.entryPath ?? "-" },
   { header: "Status", render: (e) => e.status },
+  { header: "Action", render: (e) => e.status === "REJECTED" ? "-" : (
+    <Link className="text-red-600 hover:underline" href={`/staff/rejections?ref=${encodeURIComponent(e.refNo)}`}>Reject</Link>
+  ) },
 ];
 
 /** Managers filter all enquiries and download the result as CSV. */
@@ -38,6 +43,10 @@ export default function ManagerEnquiriesPage() {
   } = useManagerEnquiries();
   // "draft" is what is being typed; nothing is requested until Search
   const [draft, setDraft] = useState<EnquiryFilters>(EMPTY_ENQUIRY_FILTERS);
+  const options = useEnquiryOptions();
+  // Choices come from real data, so nothing has to be typed or guessed
+  const choices = (key: keyof EnquiryFilters) => Array.from(new Set(
+    options.map((o) => (o as unknown as Record<string, string | null>)[key]).filter(Boolean))) as string[];
   const yearError = validateYear(draft.year);
   const pages = pageCount(data?.totalElements ?? 0, PAGE_SIZE);
 
@@ -51,11 +60,17 @@ export default function ManagerEnquiriesPage() {
           <form onSubmit={(e) => { e.preventDefault(); if (!yearError) search(draft); }}>
             <div className="grid gap-x-3 sm:grid-cols-3">
               {FILTER_FIELDS.map(({ key, label }) => (
-                <TextInput key={key} label={label} value={draft[key]}
+                <TextInput key={key} label={label} value={draft[key]} list={`list-${key}`}
+                  placeholder="Click to choose"
                   error={key === "year" ? yearError : undefined}
                   onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} />
               ))}
             </div>
+            {FILTER_FIELDS.map(({ key }) => (
+              <datalist key={key} id={`list-${key}`}>
+                {choices(key).map((v) => <option key={v} value={v} />)}
+              </datalist>
+            ))}
             <div className="mb-4 flex gap-2">
               <Button type="submit" disabled={!!yearError}>Search</Button>
               <Button type="button" variant="secondary"

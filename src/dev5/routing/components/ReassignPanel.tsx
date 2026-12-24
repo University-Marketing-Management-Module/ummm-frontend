@@ -5,6 +5,8 @@ import s from "../groups.module.css";
 import { staffName, validateReassign } from "../utils";
 import { getHistory, reassign } from "../api";
 import type { HistoryEntry, Workload } from "../types";
+import ReasonChips from "./ReasonChips";
+import { REASSIGN_REASONS } from "../suggestions";
 import { ErrorBox, explainError, type FriendlyError } from "./Ui";
 
 interface Props {
@@ -57,7 +59,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
   return (
     <div className={s.panel}>
       <h2 className={s.panelTitle}>Reassign an enquiry</h2>
-      <p className={s.panelHelp}>Pick an enquiry on the left, or type its number.</p>
+      <p className={s.panelHelp}>1. Click an enquiry. 2. Choose a counsellor. 3. Pick a reason.</p>
       <input className={s.input} placeholder="Enquiry number" maxLength={REF_NO_MAX}
         value={refNo} onChange={(e) => { onRefNoChange(e.target.value); setError(null); }} />
       <select className={s.input} value={counsellorId} onChange={(e) => setCounsellorId(e.target.value)}>
@@ -68,6 +70,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
           </option>
         ))}
       </select>
+      <ReasonChips reasons={REASSIGN_REASONS} value={reason} onPick={setReason} />
       <textarea className={s.input} placeholder="Reason for the change" maxLength={REASON_MAX}
         value={reason} onChange={(e) => setReason(e.target.value)} />
       <ErrorBox error={error} onClose={() => setError(null)} />
