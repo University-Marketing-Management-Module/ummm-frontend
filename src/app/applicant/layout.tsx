@@ -5,8 +5,7 @@ import { Header, Footer } from "@/shared/components";
 export default function ApplicantLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
-      <Header title="UMMM Applicant" links={[{ href: "/applicant", label: "My application" }]} />
-      <main className="flex-1 mx-auto w-full max-w-3xl p-6">{children}</main>
+        <Header title="UMMM Applicant" links={[{ href: "/applicant/application", label: "My application" }]} />      <main className="flex-1 mx-auto w-full max-w-3xl p-6">{children}</main>
       <Footer />
     </div>
   );
