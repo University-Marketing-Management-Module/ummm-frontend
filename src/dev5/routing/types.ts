@@ -1,4 +1,4 @@
-import type { FLAG_STATUS_LABELS } from "./constants";
+import type { FLAG_STATUS_LABELS, REJECTION_TYPES } from "./constants";
 
 /** A course as stored in a group (copied from the catalogue). */
 export interface CourseRef { courseId: string; courseCode?: string; courseName?: string }
@@ -68,17 +68,18 @@ export interface FlagPage {
   totalElements: number;
 }
 
-
-// One row of the manager list
+// ----- manager enquiry list -----
 export interface ManagerEnquiry {
   refNo: string; status: string; entryPath: string | null;
   programme: string | null; source: string | null;
   firstName: string; lastName: string | null;
 }
-// One page of results from the backend
 export interface ManagerEnquiryPage { content: ManagerEnquiry[]; totalElements: number }
-// What the manager can filter by (names match the backend's query parameters)
 export interface EnquiryFilters {
   source: string; programme: string; entryPath: string;
   status: string; year: string; intake: string;
 }
+
+// ----- rejection -----
+export type RejectionType = (typeof REJECTION_TYPES)[number]["value"];
+export interface RejectionInput { entityType: RejectionType; refNo: string; reason: string }
