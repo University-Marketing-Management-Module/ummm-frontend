@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Badge, Button, ErrorMessage, Spinner } from "@/shared/components";
+import PaymentPanel from "@/dev4/payment/components/PaymentPanel";
 import DetailsForm from "../components/DetailsForm";
 import DocumentList from "../components/DocumentList";
 import SubmitPanel from "../components/SubmitPanel";
@@ -10,12 +11,13 @@ import { useApplicationData } from "../hooks/useApplicationData";
 import type { StoredAccess, SubmitResponse } from "../types";
 import { describeStatus } from "../utils";
 
-type Tab = "details" | "documents" | "submit";
+type Tab = "details" | "documents" | "submit" | "payment";
 
 const TABS: { id: Tab; label: string }[] = [
     { id: "details", label: "1. Your details" },
     { id: "documents", label: "2. Documents" },
     { id: "submit", label: "3. Submit" },
+    { id: "payment", label: "4. Payment" },
 ];
 
 // The applicant's application: details, documents and submit (FR-APP-05 to FR-APP-14).
@@ -98,6 +100,10 @@ function Workspace({ access }: { access: StoredAccess }) {
                         }}
                     />
                 ))}
+
+            {tab === "payment" && (
+                <PaymentPanel access={access} programme={application.programme} submitted={alreadySubmitted || submitted !== null} />
+            )}
         </div>
     );
 }
