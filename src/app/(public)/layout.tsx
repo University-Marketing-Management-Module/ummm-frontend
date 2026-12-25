@@ -5,7 +5,15 @@ import { Header, Footer } from "@/shared/components";
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
-      <Header title="UMMM" links={[{ href: "/", label: "Home" }]} />
+      <Header
+        title="UMMM Admissions"
+        links={[
+          { href: "/", label: "Home" },
+          { href: "/courses", label: "Programmes" },
+          { href: "/start", label: "Start Enquiry" },
+          { href: "/enquiries/status", label: "Track Status" },
+        ]}
+      />
       <main className="flex-1 mx-auto w-full max-w-5xl p-6">{children}</main>
       <Footer />
     </div>

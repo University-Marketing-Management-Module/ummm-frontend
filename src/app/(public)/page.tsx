@@ -1,3 +1,2 @@
-export default function Home() {
-  return <h1 className="text-2xl font-semibold">Welcome to UMMM</h1>;
-}
+import HomePage from "@/dev2/catalog/pages/HomePage";
+export default HomePage;
