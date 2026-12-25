@@ -14,6 +14,8 @@ import {
   openIntakeOptions,
   prettyLabel,
   withCurrent,
+  formatDay,
+  readApplicationId,
 } from "./utils";
 import { UPLOAD_STATUS } from "./constants";
 import type { ApplicationDetails, CourseSummary } from "./types";
@@ -167,5 +169,20 @@ describe("course choices", () => {
       { id: "2026-SEP", label: "September 2026", open: false },
     ];
     expect(openIntakeOptions(intakes)).toEqual([{ value: "January 2027", label: "January 2027" }]);
+  });
+});
+
+describe("staff application list helpers", () => {
+  it("reads the application id from the address", () => {
+    expect(readApplicationId("?id=12")).toBe(12);
+    expect(readApplicationId("")).toBeNull();
+    expect(readApplicationId("?id=abc")).toBeNull();
+    expect(readApplicationId("?id=0")).toBeNull();
+    expect(readApplicationId("?id=-4")).toBeNull();
+    expect(readApplicationId("?id=1.5")).toBeNull();
+  });
+  it("shows the day of a time", () => {
+    expect(formatDay("2027-02-03T10:15:00Z")).toBe("2027-02-03");
+    expect(formatDay(null)).toBe("-");
   });
 });

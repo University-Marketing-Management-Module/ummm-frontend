@@ -118,3 +118,21 @@ export interface Option {
     value: string;
     label: string;
 }
+
+// One line of the staff application list (GET /applications).
+export interface ApplicationListItem {
+    id: number;
+    refNo: string;
+    status: string;
+    documentStatus: string;
+    programme: string | null;
+    createdAt: string;
+    submittedAt: string | null;
+}
+
+// The filters of the staff list. Empty text means "any".
+export interface ApplicationListFilter {
+    status: string;
+    documentCompletion: string;
+    refNo: string;
+}
