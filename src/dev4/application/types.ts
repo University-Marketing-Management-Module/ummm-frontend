@@ -96,3 +96,25 @@ export interface StoredAccess extends AccessTokens {
     ageGroup: string | null;
     preferredProgramme: string | null;
 }
+
+// A programme from DEV02's catalog (GET /courses). Only the fields this module uses.
+export interface CourseSummary {
+    id: string;
+    code: string;
+    name: string;
+    studyModes: string[];
+    branches: string[];
+}
+
+// An intake of a programme (GET /courses/{id}/intakes).
+export interface CourseIntake {
+    id: string;
+    label: string;
+    open: boolean;
+}
+
+// One choice of a dropdown.
+export interface Option {
+    value: string;
+    label: string;
+}

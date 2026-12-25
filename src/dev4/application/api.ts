@@ -6,6 +6,8 @@ import type {
     ApplicationDetails,
     Checklist,
     ChecklistItem,
+    CourseIntake,
+    CourseSummary,
     DetailsRequest,
     StartResponse,
     SubmitRequest,
@@ -68,6 +70,13 @@ export function replaceDocument(documentId: number, file: File, tokens: AccessTo
     body.append("file", file);
     return api<Checklist>(`/documents/${documentId}`, { ...guest(tokens), method: "PUT", body });
 }
+
+// ---- Programme choices (DEV02 catalog, public) ----
+
+export const getCourses = () => api<CourseSummary[]>("/courses", { auth: false });
+
+export const getIntakes = (courseId: string) =>
+    api<CourseIntake[]>(`/courses/${encodeURIComponent(courseId)}/intakes`, { auth: false });
 
 // ---- Staff (they are signed in: the login token is added automatically) ----
 

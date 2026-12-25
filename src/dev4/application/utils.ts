@@ -6,7 +6,17 @@ import {
     MESSAGES,
     type StatusLabel,
 } from "./constants";
-import type { AccessTokens, ApplicationDetails, DetailKey, DetailsForm, DetailsRequest } from "./types";
+
+import type {
+    AccessTokens,
+    ApplicationDetails,
+    CourseIntake,
+    CourseSummary,
+    DetailKey,
+    DetailsForm,
+    DetailsRequest,
+    Option,
+} from "./types";
 
 export interface StartParams {
     refNo: string;
@@ -113,4 +123,29 @@ export function saveBlob(blob: Blob, fileName: string): void {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+}
+// Finds the programme the enquiry asked about. The enquiry text may be the id, the code or the name.
+export function matchCourse(courses: CourseSummary[], text: string | null): CourseSummary | null {
+    const wanted = text?.trim().toLowerCase();
+    if (!wanted) return null;
+    return (
+        courses.find((c) => [c.id, c.code, c.name].some((value) => value.trim().toLowerCase() === wanted)) ?? null
+    );
+}
+
+// "FULL_TIME" -> "Full time"
+export function prettyLabel(code: string): string {
+    const text = code.replace(/_/g, " ").trim().toLowerCase();
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Keeps an already saved value visible even if it is not one of the choices (for example old free text).
+export function withCurrent(options: Option[], current: string): Option[] {
+    if (!current || options.some((o) => o.value === current)) return options;
+    return [...options, { value: current, label: current }];
+}
+
+// Only intakes that are open for applications. The label is what gets saved with the application.
+export function openIntakeOptions(intakes: CourseIntake[]): Option[] {
+    return intakes.filter((i) => i.open).map((i) => ({ value: i.label, label: i.label }));
 }
