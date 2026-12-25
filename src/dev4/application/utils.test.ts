@@ -10,9 +10,13 @@ import {
   submitProblem,
   toDetailsForm,
   toDetailsRequest,
+  matchCourse,
+  openIntakeOptions,
+  prettyLabel,
+  withCurrent,
 } from "./utils";
 import { UPLOAD_STATUS } from "./constants";
-import type { ApplicationDetails } from "./types";
+import type { ApplicationDetails, CourseSummary } from "./types";
 
 const params = (query: string) => new URLSearchParams(query);
 
@@ -130,5 +134,38 @@ describe("fieldErrors", () => {
     expect(fieldErrors(null)).toEqual({});
     expect(fieldErrors("text")).toEqual({});
     expect(fieldErrors({ fields: null })).toEqual({});
+  });
+});
+
+describe("course choices", () => {
+  const courses: CourseSummary[] = [
+    { id: "CS-BSC", code: "CS-BSC", name: "BSc (Hons) Computer Science", studyModes: ["FULL_TIME"], branches: ["Colombo"] },
+    { id: "AI-MSC", code: "AI-MSC", name: "MSc Artificial Intelligence", studyModes: [], branches: [] },
+  ];
+  it("matches the programme of the enquiry by id, code or name, ignoring case", () => {
+    expect(matchCourse(courses, "cs-bsc")?.id).toBe("CS-BSC");
+    expect(matchCourse(courses, " msc artificial intelligence ")?.id).toBe("AI-MSC");
+  });
+  it("matches nothing for unknown or empty text", () => {
+    expect(matchCourse(courses, "BSc Magic")).toBeNull();
+    expect(matchCourse(courses, null)).toBeNull();
+    expect(matchCourse(courses, "  ")).toBeNull();
+  });
+  it("makes readable labels", () => {
+    expect(prettyLabel("FULL_TIME")).toBe("Full time");
+    expect(prettyLabel("PART_TIME")).toBe("Part time");
+  });
+  it("keeps a saved value that is not in the choices", () => {
+    const options = [{ value: "A", label: "A" }];
+    expect(withCurrent(options, "A")).toEqual(options);
+    expect(withCurrent(options, "")).toEqual(options);
+    expect(withCurrent(options, "Old text")).toEqual([...options, { value: "Old text", label: "Old text" }]);
+  });
+  it("offers only open intakes, saved by their label", () => {
+    const intakes = [
+      { id: "2027-JAN", label: "January 2027", open: true },
+      { id: "2026-SEP", label: "September 2026", open: false },
+    ];
+    expect(openIntakeOptions(intakes)).toEqual([{ value: "January 2027", label: "January 2027" }]);
   });
 });

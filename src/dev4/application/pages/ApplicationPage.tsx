@@ -63,7 +63,15 @@ function Workspace({ access }: { access: StoredAccess }) {
                 ))}
             </div>
 
-            {tab === "details" && <DetailsForm access={access} details={application} onSaved={details.reload} />}
+            {tab === "details" && <DetailsForm
+                access={access}
+                details={application}
+                onSaved={() => {
+                    // The document list depends on the programme, so read it again too.
+                    details.reload();
+                    checklist.reload();
+                }}
+            />}
 
             {tab === "documents" && (
                 <>
