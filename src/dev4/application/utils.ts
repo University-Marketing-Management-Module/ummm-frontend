@@ -149,3 +149,15 @@ export function withCurrent(options: Option[], current: string): Option[] {
 export function openIntakeOptions(intakes: CourseIntake[]): Option[] {
     return intakes.filter((i) => i.open).map((i) => ({ value: i.label, label: i.label }));
 }
+
+// "?id=12" -> 12. Anything else (missing, text, 0, negative) -> null. Used to open a staff screen on one application.
+export function readApplicationId(search: string): number | null {
+    const raw = new URLSearchParams(search).get("id");
+    const id = raw === null ? NaN : Number(raw);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+// "2027-02-03T10:15:00Z" -> "2027-02-03", null -> "-"
+export function formatDay(iso: string | null): string {
+    return iso ? iso.slice(0, 10) : "-";
+}

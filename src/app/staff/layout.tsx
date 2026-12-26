@@ -9,10 +9,11 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
         title="UMMM Staff"
         tone="dark"
         links={[
-          { href: "/staff", label: "Dashboard" },
-          { href: "/staff/enquiries/new", label: "New Enquiry" },
-          { href: "/staff/documents", label: "Documents" },
-          { href: "/staff/marketing", label: "Marketing" },
+            { href: "/staff", label: "Dashboard" },
+            { href: "/staff/enquiries/new", label: "New Enquiry" },
+            { href: "/staff/applications", label: "Applications" },
+            { href: "/staff/documents", label: "Documents" },
+            { href: "/staff/marketing", label: "Marketing" },
         ]}
       />
       <main className="flex-1 mx-auto w-full max-w-6xl p-6">{children}</main>
