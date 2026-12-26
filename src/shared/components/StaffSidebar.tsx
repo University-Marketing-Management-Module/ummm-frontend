@@ -55,7 +55,7 @@ function NavigationLinks({
   return (
     <nav
       aria-label="Staff sections"
-      className="min-h-0 flex-1 overflow-y-auto py-3"
+      className="min-h-0 flex-1 overflow-y-auto py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
       {STAFF_NAV_GROUPS.map((group) => (
         <section key={group} role="group" aria-label={`${group} pages`} className="mb-5">
@@ -158,12 +158,12 @@ export default function StaffSidebar({
       <aside
         aria-label="Staff sidebar"
         style={{ width: `${expanded ? 256 : 72}px` }}
-        className="sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out lg:flex"
+        className="staff-portal-glass sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col transition-[width] duration-300 ease-in-out lg:flex"
       >
         <NavigationLinks expanded={expanded} />
-        <div className="shrink-0 border-t border-gray-200 p-3">
+        <div className="shrink-0 p-3">
           <div
-            className={`mb-3 flex items-center rounded-xl border border-gray-200/80 bg-white/70 p-2 shadow-sm backdrop-blur-md ${
+            className={`mb-3 flex items-center ${
               expanded ? "gap-3 p-2" : "justify-center p-1"
             }`}
           >
@@ -216,11 +216,11 @@ export default function StaffSidebar({
         aria-modal="true"
         aria-labelledby="staff-mobile-sidebar-title"
         aria-hidden={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[85vw] flex-col border-r border-gray-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`staff-portal-glass fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[85vw] flex-col transition-transform duration-300 ease-in-out lg:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-brand px-4 text-white">
+        <div className="flex h-14 shrink-0 items-center justify-between bg-brand px-4 text-white">
           <h2 id="staff-mobile-sidebar-title" className="font-semibold">UMMM Staff</h2>
           <button
             ref={closeButtonRef}

@@ -74,7 +74,7 @@ export default function StaffLayout({
 
     return (
         <div className="flex min-h-screen flex-col">
-            <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-3 border-b border-gray-200/80 bg-white/85 px-4 backdrop-blur-lg sm:px-6">
+            <header className="staff-portal-glass sticky top-0 z-40 flex h-16 shrink-0 items-center gap-3 px-4 sm:px-6">
                 <button
                     ref={mobileMenuButtonRef}
                     type="button"
@@ -135,7 +135,7 @@ export default function StaffLayout({
                             aria-expanded={searchOpen && searchQuery.trim().length > 0}
                             aria-controls="staff-search-results"
                             placeholder="Search pages and settings..."
-                            className="w-full rounded-full border border-gray-200/80 bg-white/70 py-2 pl-9 pr-3 text-sm text-gray-900 shadow-sm backdrop-blur-md outline-none transition placeholder:text-gray-400 focus:border-brand/50 focus:ring-2 focus:ring-brand/15"
+                            className="w-full rounded-full border-0 bg-transparent py-2 pl-9 pr-3 text-sm text-gray-900 shadow-none outline-none transition placeholder:text-gray-400 focus:ring-2 focus:ring-brand/20"
                         />
                     </div>
                     {searchOpen && searchQuery.trim() && (
@@ -170,7 +170,7 @@ export default function StaffLayout({
                 <button
                     type="button"
                     onClick={signOut}
-                    className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand-light/60 px-4 py-2 text-sm font-semibold text-brand transition hover:border-brand/30 hover:bg-brand-light focus:outline-none focus:ring-2 focus:ring-brand/30 focus:ring-offset-2"
+                    className="inline-flex items-center gap-2 rounded-full border-0 bg-transparent px-3 py-2 text-sm font-semibold text-brand transition hover:bg-brand/5 focus:outline-none focus:ring-2 focus:ring-brand/25"
                 >
                     <svg
                         aria-hidden="true"
