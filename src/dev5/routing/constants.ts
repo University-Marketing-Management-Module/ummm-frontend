@@ -17,7 +17,8 @@ export const NAV_TABS = [
   { key: "audit", href: "/staff/audit", label: "Audit Log" },
   { key: "enquiries", href: "/staff/enquiries", label: "Enquiries" },
   { key: "rejections", href: "/staff/rejections", label: "Rejections" },
-    { key: "config", href: "/staff/course-config", label: "Course Config" }
+    { key: "config", href: "/staff/course-config", label: "Course Config" },
+      { key: "registration", href: "/staff/registration", label: "Registration" }, // new tab
 ] as const;
 
 export type TabKey = (typeof NAV_TABS)[number]["key"];
