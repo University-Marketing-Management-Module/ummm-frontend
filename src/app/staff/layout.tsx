@@ -48,7 +48,7 @@ export default function StaffLayout({
     return (
         <div className="flex min-h-screen flex-col">
             {/* Single dark staff header with mobile menu and sign-out. */}
-            <header className="sticky top-0 z-50 flex h-12 shrink-0 items-center gap-3 bg-gray-900 px-4 text-white sm:px-6">
+            <header className="flex h-12 shrink-0 items-center gap-3 bg-brand px-4 text-white sm:px-6">
                 <button
                     ref={mobileMenuButtonRef}
                     type="button"
@@ -83,7 +83,7 @@ export default function StaffLayout({
                 </button>
             </header>
 
-            <div className="flex min-h-0 flex-1">
+            <div className="flex flex-1">
                 <StaffSidebar
                     expanded={sidebarExpanded}
                     onToggle={() => setSidebarExpanded((expanded) => !expanded)}
@@ -92,14 +92,7 @@ export default function StaffLayout({
                     mobileMenuButtonRef={mobileMenuButtonRef}
                 />
 
-                {/* Reserve space for the fixed desktop sidebar. */}
-                <div
-                    aria-hidden="true"
-                    className="hidden shrink-0 transition-[width] duration-300 ease-in-out lg:block"
-                    style={{ width: sidebarExpanded ? 256 : 72 }}
-                />
-
-                <main className="min-w-0 w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
                     {children}
                 </main>
             </div>

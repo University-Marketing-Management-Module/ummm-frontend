@@ -55,12 +55,12 @@ function NavigationLinks({
   return (
     <nav
       aria-label="Staff sections"
-      className="flex-1 overflow-y-auto px-2 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex-1 overflow-y-auto px-2 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-visible"
     >
       {STAFF_NAV_GROUPS.map((group) => (
         <section key={group} role="group" aria-label={`${group} pages`} className="mb-5">
           {expanded && (
-            <h2 className="mb-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+            <h2 className="mb-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
               {group}
             </h2>
           )}
@@ -152,7 +152,7 @@ export default function StaffSidebar({
       <aside
         aria-label="Staff sidebar"
         style={{ width: `${expanded ? 256 : 72}px` }}
-        className="fixed bottom-0 left-0 top-12 z-40 hidden flex-col border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out lg:flex"
+        className="hidden shrink-0 flex-col border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out lg:flex"
       >
         <div className={`flex h-14 shrink-0 items-center border-b border-gray-200 ${
           expanded ? "justify-between px-4" : "justify-center px-2"
