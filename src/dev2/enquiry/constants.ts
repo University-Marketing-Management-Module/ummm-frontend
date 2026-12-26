@@ -41,7 +41,7 @@ export const GUARDIAN_RELATIONSHIPS: { value: GuardianRelationship; label: strin
 ];
 
 export const OTP_PURPOSE = {
-  enquiryVerify: "ENQUIRY_VERIFY",
+  enquiryVerify: "ENQUIRY_SUBMIT",
   enquiryStatus: "ENQUIRY_STATUS",
   startApplication: "START_APPLICATION",
 } as const;

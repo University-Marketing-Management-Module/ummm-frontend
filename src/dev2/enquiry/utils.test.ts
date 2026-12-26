@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OTP_PURPOSE } from "./constants";
 import type { EnquiryFormValues } from "./types";
 import {
   formatEnquiryStatus,
@@ -84,5 +85,11 @@ describe("enquiry utils", () => {
     expect(normalizeSource("unknown")).toBe("WEB");
     expect(formatSourceLabel("SOCIAL_MEDIA")).toBe("Social Media");
     expect(formatEnquiryStatus("PENDING_PROGRAMME_MATCH")).toBe("Awaiting Programme Match");
+  });
+
+  it("matches backend Dev1 TokenPurposes constants", () => {
+    expect(OTP_PURPOSE.enquiryVerify).toBe("ENQUIRY_SUBMIT");
+    expect(OTP_PURPOSE.enquiryStatus).toBe("ENQUIRY_STATUS");
+    expect(OTP_PURPOSE.startApplication).toBe("START_APPLICATION");
   });
 });

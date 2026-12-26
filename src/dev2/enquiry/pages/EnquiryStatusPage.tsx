@@ -22,6 +22,8 @@ function StatusTrackingInner() {
   const [applicationUrl, setApplicationUrl] = useState("");
 
   const otp = useOtpChannel(channel, OTP_PURPOSE.enquiryStatus);
+  const startAppOtp = useOtpChannel(channel, OTP_PURPOSE.startApplication);
+  const [showStartOtp, setShowStartOtp] = useState(false);
   const {
     checkingStatus,
     statusResult,
@@ -36,6 +38,8 @@ function StatusTrackingInner() {
     setChannel(next);
     setTarget("");
     otp.reset();
+    startAppOtp.reset();
+    setShowStartOtp(false);
   }
 
   async function handleCheckStatus() {
@@ -52,8 +56,12 @@ function StatusTrackingInner() {
   }
 
   async function handleStartApplication() {
-    if (!refNo.trim() || !otp.otpToken) return;
-    const res = await runStartApplication(refNo, otp.otpToken);
+    if (!refNo.trim()) return;
+    if (!startAppOtp.isVerifiedFor(target)) {
+      setShowStartOtp(true);
+      return;
+    }
+    const res = await runStartApplication(refNo, startAppOtp.otpToken);
     if (res?.applicationUrl) {
       setApplicationUrl(res.applicationUrl);
       if (res.applicationUrl.startsWith("/")) {
@@ -185,6 +193,27 @@ function StatusTrackingInner() {
             </div>
           </dl>
 
+          {showStartOtp && !startAppOtp.isVerifiedFor(target) && (
+            <div className="mt-4 space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
+              <p className="text-xs font-semibold text-indigo-900">
+                Confirm a one-time code to start your full application ({OTP_PURPOSE.startApplication})
+              </p>
+              <OtpVerifyField
+                label={channel === "EMAIL" ? "Application email OTP" : "Application SMS OTP"}
+                target={target}
+                code={startAppOtp.code}
+                onCodeChange={startAppOtp.setCode}
+                sentTo={startAppOtp.sentTo}
+                verified={startAppOtp.isVerifiedFor(target)}
+                sending={startAppOtp.sending}
+                verifying={startAppOtp.verifying}
+                error={startAppOtp.error}
+                onSend={() => void startAppOtp.requestCode(target)}
+                onVerify={() => void startAppOtp.confirmCode(target)}
+              />
+            </div>
+          )}
+
           {Boolean(startAppError) && (
             <div className="mt-4">
               <ErrorMessage error={startAppError} />
@@ -209,7 +238,7 @@ function StatusTrackingInner() {
               loading={startingApp}
               onClick={() => void handleStartApplication()}
             >
-              Start Application →
+              {startAppOtp.isVerifiedFor(target) ? "Continue to Application →" : "Start Application →"}
             </Button>
           </div>
         </section>
