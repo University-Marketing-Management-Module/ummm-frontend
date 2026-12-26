@@ -1,10 +1,12 @@
 // All Dev5 routing backend calls.
-import { PAGE_SIZE } from "./constants";
+import { PAGE_SIZE, TOKEN_KEY } from "./constants";
+import { filterParams } from "./utils";
 import { MOCK_COURSES, MOCK_STAFF } from "./mock";
 import { authApi as api } from "./session";
 import type {
   CounsellorGroup, CounsellorGroupInput, CourseGroup, CourseGroupInput, CourseRef, StaffUser,
   Flag, FlagDecision, FlagPage, FlagStatus, HistoryEntry, Workload,
+  EnquiryFilters, ManagerEnquiryPage, RejectionInput,
 } from "./types";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
@@ -72,3 +74,25 @@ export const reviewFlag = (id: number, decision: FlagDecision, note: string) =>
     method: "PATCH",
     body: JSON.stringify({ decision, note: note.trim() || null }),
   });
+
+// ----- manager enquiry list -----
+export function listManagerEnquiries(filters: EnquiryFilters, page: number) {
+  const query = filterParams(filters);
+  query.set("page", String(page));
+  query.set("size", String(PAGE_SIZE));
+  return api<ManagerEnquiryPage>(`/manager/enquiries?${query}`);
+}
+
+// api() can only read JSON, so this file download has to use fetch itself.
+export async function exportEnquiriesCsv(filters: EnquiryFilters): Promise<Blob> {
+  const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
+  const res = await fetch(`${base}/manager/enquiries/export.csv?${filterParams(filters)}`, {
+    headers: { Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY) ?? ""}` },
+  });
+  if (!res.ok) throw { status: res.status, message: "Could not export the list." };
+  return res.blob();
+}
+
+// ----- rejection -----
+export const rejectRecord = (input: RejectionInput) =>
+  api<void>("/rejections", { method: "POST", body: JSON.stringify(input) });

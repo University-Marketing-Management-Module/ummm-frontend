@@ -1,0 +1,1 @@
+export { default } from "@/dev5/registration/pages/CourseConfigPage";
