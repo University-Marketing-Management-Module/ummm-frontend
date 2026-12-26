@@ -35,6 +35,7 @@ export const DEV5_NAV_TABS = [
 export const STAFF_NAV_ITEMS = [
   { key: "dashboard", href: "/staff", label: "Dashboard", group: "Operations", icon: "dashboard" },
   { key: "new-enquiry", href: "/staff/enquiries/new", label: "New Enquiry", group: "Operations", icon: "new-enquiry" },
+  { key: "applications", href: "/staff/applications", label: "Applications", group: "Operations", icon: "documents" },
   ...DEV5_NAV_TABS.filter((tab) => tab.group === "Setup"),
   ...DEV5_NAV_TABS.filter((tab) => tab.group === "Operations"),
   { key: "marketing", href: "/staff/marketing", label: "Marketing", group: "Operations", icon: "marketing" },

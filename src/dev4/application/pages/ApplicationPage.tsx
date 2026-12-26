@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Badge, Button, ErrorMessage, Spinner } from "@/shared/components";
+import { Badge, ErrorMessage, Spinner } from "@/shared/components";
+import PageShell from "@/dev4/common/PageShell";
+import StepTabs from "@/dev4/common/StepTabs";
+import PaymentPanel from "@/dev4/payment/components/PaymentPanel";
 import DetailsForm from "../components/DetailsForm";
 import DocumentList from "../components/DocumentList";
 import SubmitPanel from "../components/SubmitPanel";
@@ -10,15 +13,16 @@ import { useApplicationData } from "../hooks/useApplicationData";
 import type { StoredAccess, SubmitResponse } from "../types";
 import { describeStatus } from "../utils";
 
-type Tab = "details" | "documents" | "submit";
+type Tab = "details" | "documents" | "submit" | "payment";
 
 const TABS: { id: Tab; label: string }[] = [
-    { id: "details", label: "1. Your details" },
-    { id: "documents", label: "2. Documents" },
-    { id: "submit", label: "3. Submit" },
+    { id: "details", label: "Your details" },
+    { id: "documents", label: "Documents" },
+    { id: "submit", label: "Submit" },
+    { id: "payment", label: "Payment" },
 ];
 
-// The applicant's application: details, documents and submit (FR-APP-05 to FR-APP-14).
+// The applicant's application: details, documents, submit and payment (FR-APP-05 to FR-APP-14, FR-PAY-05).
 export default function ApplicationPage() {
     const access = useApplicationAccess();
     if (access === undefined) return <Spinner />;
@@ -40,8 +44,7 @@ function Workspace({ access }: { access: StoredAccess }) {
     const alreadySubmitted = application.status !== "DRAFT";
 
     return (
-        <div>
-            <h1 className="mb-1 text-2xl font-semibold">Your application</h1>
+        <PageShell label="Applicant" title="Your application">
             <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-600">
                 Reference {application.refNo}
                 <Badge tone={status.tone}>{status.label}</Badge>
@@ -50,18 +53,12 @@ function Workspace({ access }: { access: StoredAccess }) {
             </p>
 
             {(alreadySubmitted || submitted) && (
-                <p className="mb-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800">
+                <p className="mb-4 rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-800">
                     Your application was submitted. You can still upload missing documents below.
                 </p>
             )}
 
-            <div className="mb-6 flex flex-wrap gap-2">
-                {TABS.map((t) => (
-                    <Button key={t.id} variant={tab === t.id ? "primary" : "secondary"} onClick={() => setTab(t.id)}>
-                        {t.label}
-                    </Button>
-                ))}
-            </div>
+            <StepTabs steps={TABS} current={tab} onChange={setTab} />
 
             {tab === "details" && <DetailsForm
                 access={access}
@@ -98,6 +95,10 @@ function Workspace({ access }: { access: StoredAccess }) {
                         }}
                     />
                 ))}
-        </div>
+
+            {tab === "payment" && (
+                <PaymentPanel access={access} programme={application.programme} submitted={alreadySubmitted || submitted !== null} />
+            )}
+        </PageShell>
     );
 }

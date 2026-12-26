@@ -1,14 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge, Button, ErrorMessage, Modal, Table, Textarea, TextInput } from "@/shared/components";
 import type { Column } from "@/shared/components";
 import { useSession } from "@/shared/hooks/useSession";
 import { logout } from "@/shared/lib/auth";
+import PageShell from "@/dev4/common/PageShell";
 import { downloadDocument, getStaffChecklist, verifyDocument } from "../api";
 import StaffSignIn from "../components/StaffSignIn";
 import { DOCUMENT_STATUS, MESSAGES, UPLOAD_STATUS, VERIFICATION_STATUS } from "../constants";
 import type { Checklist, ChecklistItem, VerificationDecision } from "../types";
-import { describeStatus, saveBlob } from "../utils";
+import { describeStatus, readApplicationId, saveBlob } from "../utils";
 
 // Staff check the documents of an application: download, then mark Verified or Unclear.
 export default function DocumentVerificationPage() {
@@ -36,7 +37,28 @@ function Verification() {
         } finally {
             setBusy(false);
         }
+
     }
+    // Opened from the application list with ?id=12: show that application at once.
+    useEffect(() => {
+        const id = readApplicationId(window.location.search);
+        if (id !== null) {
+            setApplicationId(String(id));
+            void load(id);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Opened from the application list with ?id=12: show that application at once.
+    useEffect(() => {
+        const id = readApplicationId(window.location.search);
+        if (id !== null) {
+            setApplicationId(String(id));
+            void load(id);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
 
     function open() {
         const id = Number(applicationId);
@@ -105,11 +127,7 @@ function Verification() {
     ];
 
     return (
-        <div>
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Document verification</h1>
-                <Button variant="secondary" onClick={logout}>Sign out</Button>
-            </div>
+        <PageShell label="Staff" title="Document verification" actions={<Button variant="secondary" onClick={logout}>Sign out</Button>}>
 
             <div className="mb-4 flex max-w-sm items-end gap-2">
                 <div className="flex-1">
@@ -142,6 +160,6 @@ function Verification() {
                     <Button variant="secondary" onClick={() => setUnclearItem(null)}>Cancel</Button>
                 </div>
             </Modal>
-        </div>
+        </PageShell>
     );
 }

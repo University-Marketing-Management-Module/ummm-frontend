@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button, ErrorMessage, TextInput } from "@/shared/components";
 import { login, logout } from "@/shared/lib/auth";
+import PageShell from "@/dev4/common/PageShell";
 import { MESSAGES } from "../constants";
 
 // Temporary staff sign-in for the staff screens of this module, until the shared /login page exists.
@@ -31,12 +32,13 @@ export default function StaffSignIn() {
     }
 
     return (
-        <form onSubmit={signIn} className="max-w-sm">
-            <h2 className="mb-4 text-lg font-semibold">Staff sign in</h2>
-            <ErrorMessage error={error} />
-            <TextInput label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <TextInput label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <Button type="submit" loading={busy}>Sign in</Button>
-        </form>
+        <PageShell label="Staff" title="Sign in">
+            <form onSubmit={signIn} className="max-w-sm">
+                <ErrorMessage error={error} />
+                <TextInput label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <TextInput label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <Button type="submit" loading={busy}>Sign in</Button>
+            </form>
+        </PageShell>
     );
 }

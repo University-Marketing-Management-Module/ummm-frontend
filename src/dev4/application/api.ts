@@ -1,9 +1,12 @@
 // Backend calls of the application module only. Screens reach them through hooks.
-import { api, apiBlob } from "@/shared/lib/api-client";
+import { api, apiBlob, buildQuery } from "@/shared/lib/api-client";
+import type { PageResponse } from "@/shared/types/api";
 import type { ApiInit } from "@/shared/lib/api-client";
 import type {
     AccessTokens,
     ApplicationDetails,
+    ApplicationListFilter,
+    ApplicationListItem,
     Checklist,
     ChecklistItem,
     CourseIntake,
@@ -90,3 +93,16 @@ export const verifyDocument = (documentId: number, status: VerificationDecision,
     });
 
 export const downloadDocument = (documentId: number) => apiBlob(`/documents/${documentId}/file`);
+
+// GET /applications: the staff list with filters and paging (staff login needed).
+export const getApplications = (filter: ApplicationListFilter, page: number, size: number) =>
+    api<PageResponse<ApplicationListItem>>(
+        `/applications${buildQuery({
+            status: filter.status,
+            documentCompletion: filter.documentCompletion,
+            refNo: filter.refNo.trim(),
+            page,
+            size,
+        })}`,
+    );
+

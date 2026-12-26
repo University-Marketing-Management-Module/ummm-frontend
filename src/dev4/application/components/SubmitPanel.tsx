@@ -52,7 +52,7 @@ export default function SubmitPanel({ access, details, checklist, onSubmitted }:
     return (
         <div className="max-w-xl">
             {documentsOutstanding && (
-                <p className="mb-4 rounded border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-800">
+                <p className="mmb-4 rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-800">
                     Some documents are still missing. You can submit now and upload them later.
                 </p>
             )}

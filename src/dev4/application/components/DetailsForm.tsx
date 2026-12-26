@@ -79,7 +79,7 @@ export default function DetailsForm({ access, details, onSaved }: Props) {
     return (
         <form onSubmit={save} className="max-w-xl">
             {details.detailsLocked && (
-                <p className="mb-4 rounded border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-800">
+                <p className="mb-4 rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-800">
                     An offer was issued, so your details can no longer be changed.
                 </p>
             )}
