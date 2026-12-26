@@ -5,9 +5,9 @@ import type { ApiInit } from "@/shared/lib/api-client";
 import type {
     AccessTokens,
     ApplicationDetails,
-    Checklist,
     ApplicationListFilter,
     ApplicationListItem,
+    Checklist,
     ChecklistItem,
     CourseIntake,
     CourseSummary,
@@ -105,3 +105,4 @@ export const getApplications = (filter: ApplicationListFilter, page: number, siz
             size,
         })}`,
     );
+

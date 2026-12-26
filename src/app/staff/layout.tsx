@@ -12,6 +12,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
             { href: "/staff", label: "Dashboard" },
             { href: "/staff/enquiries/new", label: "New Enquiry" },
             { href: "/staff/applications", label: "Applications" },
+            { href: "/staff/applications", label: "Applications" },
             { href: "/staff/documents", label: "Documents" },
             { href: "/staff/marketing", label: "Marketing" },
         ]}
