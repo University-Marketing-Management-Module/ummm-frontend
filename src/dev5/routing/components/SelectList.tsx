@@ -111,7 +111,7 @@ export default function SelectList({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+    <div className="space-y-2.5 rounded-xl border border-gray-200 bg-gray-50/70 p-3">
       {/* Selected chips summary at top for instant visibility */}
       {chosen.length === 0 ? (
         <p className="text-xs text-gray-500">

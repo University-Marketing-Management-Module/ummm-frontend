@@ -207,6 +207,7 @@ export default function CourseGroupsPage() {
   }
 
   return (
+    <>
     <div className="space-y-6 pb-16">
       <Toast toast={toast} onDismiss={dismiss} />
 
@@ -280,7 +281,7 @@ export default function CourseGroupsPage() {
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="break-words text-sm font-bold text-gray-900">{g.name}</h3>
+                          <h3 className="break-words text-sm font-bold capitalize text-gray-900">{g.name}</h3>
                           <StatusPill tone={g.active ? "green" : "gray"} dot>
                             {g.active ? "Active" : "Inactive"}
                           </StatusPill>
@@ -290,11 +291,14 @@ export default function CourseGroupsPage() {
                         <p className="mt-1.5 text-xs text-gray-600">
                           <strong className="text-gray-800">{g.courses.length}</strong>{" "}
                           {g.courses.length === 1 ? "course" : "courses"}
-                          {g.courses.length > 0 &&
-                            ` · ${g.courses
-                              .slice(0, 3)
-                              .map((c) => c.courseName || c.courseId)
-                              .join(", ")}${g.courses.length > 3 ? ` +${g.courses.length - 3} more` : ""}`}
+                          {g.courses.length > 0 && (
+                            <span className="capitalize">
+                              {` · ${g.courses
+                                .slice(0, 3)
+                                .map((c) => c.courseName || c.courseId)
+                                .join(", ")}${g.courses.length > 3 ? ` +${g.courses.length - 3} more` : ""}`}
+                            </span>
+                          )}
                         </p>
                       </div>
 
@@ -357,6 +361,7 @@ export default function CourseGroupsPage() {
         </section>
 
       </div>
+    </div>
 
       <GroupFormModal
         open={modalOpen}
@@ -391,7 +396,7 @@ export default function CourseGroupsPage() {
             event.preventDefault();
             void save();
           }}
-          className="space-y-6"
+          className="space-y-4"
         >
           {editing && (
             <StatusBanner tone="info" title={`Editing “${editing.name}”`} onClose={startNew}>
@@ -400,7 +405,7 @@ export default function CourseGroupsPage() {
           )}
 
           {/* Step 1: Group name and active toggle */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
               <StepBadge step={1} done={Boolean(name.trim())} /> Group Name
             </div>
@@ -413,7 +418,7 @@ export default function CourseGroupsPage() {
                 setName(e.target.value);
                 setNameError("");
               }}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg border px-3.5 py-2 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
                 nameError
                   ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-200"
                   : "border-gray-300 bg-white focus:border-brand focus:ring-brand-light"
@@ -429,7 +434,7 @@ export default function CourseGroupsPage() {
           </div>
 
           {/* Step 2: Pick programmes for this group */}
-          <div className="space-y-3 border-t border-gray-100 pt-5">
+          <div className="space-y-2.5 border-t border-gray-100 pt-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
                 <StepBadge step={2} done={selected.size > 0} /> Programmes
@@ -466,6 +471,6 @@ export default function CourseGroupsPage() {
           <ErrorBox error={formError} onClose={() => setFormError(null)} />
         </form>
       </GroupFormModal>
-    </div>
+    </>
   );
 }

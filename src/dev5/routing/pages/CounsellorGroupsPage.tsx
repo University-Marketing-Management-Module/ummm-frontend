@@ -265,6 +265,7 @@ export default function CounsellorGroupsPage() {
   }
 
   return (
+    <>
     <div className="space-y-6 pb-16">
       <Toast toast={toast} onDismiss={dismiss} />
 
@@ -395,6 +396,7 @@ export default function CounsellorGroupsPage() {
           )}
         </section>
       </div>
+    </div>
 
       <GroupFormModal
         open={modalOpen}
@@ -429,7 +431,7 @@ export default function CounsellorGroupsPage() {
             event.preventDefault();
             void save();
           }}
-          className="space-y-6"
+          className="space-y-4"
         >
           {editing && (
             <StatusBanner tone="info" title={`Editing “${editing.name}”`} onClose={startNew}>
@@ -437,7 +439,7 @@ export default function CounsellorGroupsPage() {
             </StatusBanner>
           )}
           {/* Step 1: Name and active toggle */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
               <StepBadge step={1} done={Boolean(name.trim())} /> Group Name
             </div>
@@ -450,7 +452,7 @@ export default function CounsellorGroupsPage() {
                 setName(e.target.value);
                 setNameError("");
               }}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg border px-3.5 py-2 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
                 nameError
                   ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-200"
                   : "border-gray-300 bg-white focus:border-brand focus:ring-brand-light"
@@ -466,7 +468,7 @@ export default function CounsellorGroupsPage() {
           </div>
 
           {/* Step 2: Link course groups (and optional single courses) */}
-          <div className="space-y-3 border-t border-gray-100 pt-5">
+          <div className="space-y-2.5 border-t border-gray-100 pt-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
                 <StepBadge step={2} done={cgIds.size > 0 || directIds.size > 0} /> Course Groups
@@ -537,7 +539,7 @@ export default function CounsellorGroupsPage() {
           </div>
 
           {/* Step 3: Pick staff members to join this counsellor team */}
-          <div className="space-y-3 border-t border-gray-100 pt-5">
+          <div className="space-y-2.5 border-t border-gray-100 pt-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
                 <StepBadge step={3} done={staffIds.size > 0} /> Counsellors
@@ -573,6 +575,6 @@ export default function CounsellorGroupsPage() {
           <ErrorBox error={formError} onClose={() => setFormError(null)} />
         </form>
       </GroupFormModal>
-    </div>
+    </>
   );
 }
