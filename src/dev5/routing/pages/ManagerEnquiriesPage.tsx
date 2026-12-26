@@ -38,8 +38,8 @@ function statusTone(status: string): PillTone {
   const s = status.toUpperCase();
   if (s.includes("REJECT") || s.includes("CANCEL")) return "red";
   if (s.includes("ENROLL") || s.includes("COMPLETE") || s.includes("CONVERT")) return "green";
-  if (s.includes("PENDING") || s.includes("NEW") || s.includes("OPEN")) return "amber";
-  return "indigo";
+  if (s.includes("PENDING") || s.includes("NEW") || s.includes("OPEN")) return "brand";
+  return "brand";
 }
 
 export default function ManagerEnquiriesPage() {
@@ -80,7 +80,7 @@ export default function ManagerEnquiriesPage() {
         subtitle="Filter all prospective student enquiries and export results to CSV."
         summary={
           !needsSignIn && !loading && !error ? (
-            <HeaderStat label="Matching" value={data?.totalElements ?? 0} tone="indigo" />
+            <HeaderStat label="Matching" value={data?.totalElements ?? 0} tone="brand" />
           ) : undefined
         }
       />
@@ -99,7 +99,7 @@ export default function ManagerEnquiriesPage() {
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                <span className="text-xs font-semibold uppercase tracking-wide text-brand">
                   Filter Enquiries
                 </span>
                 <p className="text-xs text-gray-500">
@@ -130,7 +130,7 @@ export default function ManagerEnquiriesPage() {
                   placeholder="Any value…"
                   error={key === "year" ? yearError : undefined}
                   onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-                  className="rounded-lg focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="rounded-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
                 />
               ))}
             </div>

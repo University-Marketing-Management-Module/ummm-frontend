@@ -82,7 +82,7 @@ export default function RegistrationPage() {
             <>
               <HeaderStat label="Total" value={data?.totalElements ?? 0} />
               <HeaderStat label="Verified" value={verifiedCount} tone="green" />
-              <HeaderStat label="Pending" value={pendingCount} tone={pendingCount > 0 ? "amber" : "neutral"} />
+              <HeaderStat label="Pending" value={pendingCount} tone={pendingCount > 0 ? "brand" : "neutral"} />
             </>
           ) : undefined
         }
@@ -110,16 +110,16 @@ export default function RegistrationPage() {
                   e.preventDefault();
                   void submit(edit);
                 }}
-                className="rounded-2xl border border-indigo-300 bg-white p-6 shadow-sm ring-2 ring-indigo-100 sm:p-7"
+                className="rounded-2xl border border-brand/30 bg-white p-6 shadow-sm ring-2 ring-brand-light sm:p-7"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-brand">
                       Editing Registration
                     </span>
                     <h2 className="mt-0.5 font-mono text-xl font-bold text-slate-900">{edit.refNo}</h2>
                   </div>
-                  <StatusPill tone={edit.physicalDocsVerified ? "green" : "amber"} dot pulse={!edit.physicalDocsVerified}>
+                  <StatusPill tone={edit.physicalDocsVerified ? "green" : "brand"} dot pulse={!edit.physicalDocsVerified}>
                     {edit.physicalDocsVerified ? "Documents Verified" : "Pending Verification"}
                   </StatusPill>
                 </div>
@@ -153,10 +153,10 @@ export default function RegistrationPage() {
                         value={edit.iitId ?? ""}
                         placeholder="e.g. IIT-2026-0042"
                         onChange={(e) => setEdit({ ...edit, iitId: e.target.value })}
-                        className="rounded-lg font-mono focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-gray-100 disabled:text-gray-500"
+                        className="rounded-lg font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light disabled:bg-gray-100 disabled:text-gray-500"
                       />
                       {iitLocked && (
-                        <p className="-mt-2 text-xs text-amber-700">
+                        <p className="-mt-2 text-xs text-brand">
                           Locked — an IIT ID cannot be changed once saved.
                         </p>
                       )}
@@ -167,7 +167,7 @@ export default function RegistrationPage() {
                       value={edit.partnerId ?? ""}
                       placeholder="e.g. UoW-88210"
                       onChange={(e) => setEdit({ ...edit, partnerId: e.target.value })}
-                      className="rounded-lg font-mono focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                      className="rounded-lg font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
                     />
                   </div>
                 </div>
@@ -221,7 +221,7 @@ export default function RegistrationPage() {
                             key={r.applicationId}
                             className={`transition-colors duration-200 ${
                               isEditing
-                                ? "bg-indigo-50/70"
+                                ? "bg-brand-light/70"
                                 : isSaved
                                   ? "bg-emerald-50/40"
                                   : "hover:bg-gray-50/80"
@@ -232,7 +232,7 @@ export default function RegistrationPage() {
                             </td>
                             <td className="px-5 py-3.5">
                               <StatusPill
-                                tone={r.physicalDocsVerified ? "green" : "amber"}
+                                tone={r.physicalDocsVerified ? "green" : "brand"}
                                 dot
                                 pulse={!r.physicalDocsVerified}
                               >

@@ -33,7 +33,7 @@ export default function SignInCard({ onDone }: { onDone: () => void }) {
   return (
     <FadeIn>
       <div className="mx-auto max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+        <span className="text-xs font-semibold uppercase tracking-wide text-brand">
           Session Required
         </span>
         <h2 className="mt-1 text-xl font-bold text-gray-900">Staff Sign In</h2>
@@ -49,7 +49,7 @@ export default function SignInCard({ onDone }: { onDone: () => void }) {
             placeholder="staff@ummm.test"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border-gray-300 px-3.5 py-2.5 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="rounded-lg border-gray-300 px-3.5 py-2.5 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
           />
           <TextInput
             label="Password"
@@ -57,7 +57,7 @@ export default function SignInCard({ onDone }: { onDone: () => void }) {
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border-gray-300 px-3.5 py-2.5 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="rounded-lg border-gray-300 px-3.5 py-2.5 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
           />
           <Button
             type="submit"

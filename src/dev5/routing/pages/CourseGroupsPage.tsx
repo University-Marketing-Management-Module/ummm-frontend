@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/shared/components";
 import CoursePicker from "../components/CoursePicker";
 import FadeIn from "../components/FadeIn";
+import GroupFormModal from "../components/GroupFormModal";
 import {
   EmptyState,
   ErrorBox,
@@ -37,8 +38,9 @@ export default function CourseGroupsPage() {
   const [listError, setListError] = useState<FriendlyError | null>(null);
   const [catalogueError, setCatalogueError] = useState<FriendlyError | null>(null);
 
-  // Form state for the right-side panel (editingId === null means creating a new group)
+  // Form state for the create/edit modal (editingId === null means creating a new group)
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState("");
   const [active, setActive] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -51,9 +53,6 @@ export default function CourseGroupsPage() {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [justSavedId, setJustSavedId] = useState<number | null>(null);
 
-  // Changing formKey scrolls to the form and focuses the name input
-  const [formKey, setFormKey] = useState(0);
-  const formRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const { toast, show, dismiss } = useToast();
 
@@ -88,13 +87,6 @@ export default function CourseGroupsPage() {
     void loadGroups();
     void loadCatalogue();
   }, []);
-
-  // Scroll the form into view whenever the user clicks New or Edit
-  useEffect(() => {
-    if (formKey === 0) return;
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    nameRef.current?.focus({ preventScroll: true });
-  }, [formKey]);
 
   // Currently edited group and its already-saved course IDs
   const editing = groups.find((g) => g.id === editingId) ?? null;
@@ -131,10 +123,15 @@ export default function CourseGroupsPage() {
 
   function startNew() {
     resetForm();
-    setFormKey((k) => k + 1);
+    setModalOpen(true);
   }
 
-  // Fill the right-side form with the chosen group's details
+  function closeModal() {
+    setModalOpen(false);
+    resetForm();
+  }
+
+  // Fill the form with the chosen group's details before opening the modal
   function startEdit(g: CourseGroup) {
     setEditingId(g.id);
     setName(g.name);
@@ -143,7 +140,7 @@ export default function CourseGroupsPage() {
     setNameError("");
     setFormError(null);
     setConfirmId(null);
-    setFormKey((k) => k + 1);
+    setModalOpen(true);
   }
 
   // Validate and save (create if new, update if editing)
@@ -174,6 +171,7 @@ export default function CourseGroupsPage() {
       setJustSavedId(saved.id);
       window.setTimeout(() => setJustSavedId(null), 2200);
       resetForm();
+      setModalOpen(false);
       await loadGroups();
     } catch (e) {
       setFormError(explainError(e));
@@ -226,21 +224,19 @@ export default function CourseGroupsPage() {
         }
       />
 
-      {/* Two columns on desktop: list on the left, create/edit form on the right */}
-      <div className="grid items-start gap-6 lg:grid-cols-5">
-        {/* Left column: existing course groups */}
-        <section className="space-y-3 lg:col-span-2">
+      <div className="space-y-4">
+        <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-bold text-gray-900">
               Your Course Groups
-              {groups.length > 0 && <StatusPill tone="indigo">{groups.length}</StatusPill>}
+              {groups.length > 0 && <StatusPill tone="brand">{groups.length}</StatusPill>}
             </h2>
             <Button
               type="button"
               onClick={startNew}
               className="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.98]"
             >
-              + New Group
+              + Create Group
             </Button>
           </div>
 
@@ -253,7 +249,7 @@ export default function CourseGroupsPage() {
               placeholder="Search groups by name…"
               value={listQ}
               onChange={(e) => setListQ(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
             />
           )}
 
@@ -262,12 +258,12 @@ export default function CourseGroupsPage() {
           ) : groups.length === 0 ? (
             <EmptyState
               title="No course groups yet"
-              text="Create your first group using the panel on the right."
+              text="Create your first group using the button above."
             />
           ) : visibleGroups.length === 0 ? (
             <EmptyState title="No groups match your search" text="Try a different name." />
           ) : (
-            <div className="space-y-3">
+            <div className="mx-auto w-full max-w-3xl space-y-3">
               {visibleGroups.map((g, idx) => {
                 const isEditing = g.id === editingId;
                 const isSaved = g.id === justSavedId;
@@ -278,27 +274,29 @@ export default function CourseGroupsPage() {
                         isSaved
                           ? "border-emerald-400 bg-emerald-50/70 ring-2 ring-emerald-200"
                           : isEditing
-                            ? "border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-200"
+                            ? "border-brand bg-brand-light/60 ring-2 ring-brand-light"
                             : "border-gray-200 bg-white hover:border-gray-300 hover:shadow"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="break-words text-sm font-bold text-gray-900">{g.name}</h3>
-                        <StatusPill tone={g.active ? "green" : "gray"} dot>
-                          {g.active ? "Active" : "Inactive"}
-                        </StatusPill>
-                      </div>
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="break-words text-sm font-bold text-gray-900">{g.name}</h3>
+                          <StatusPill tone={g.active ? "green" : "gray"} dot>
+                            {g.active ? "Active" : "Inactive"}
+                          </StatusPill>
+                        </div>
 
-                      {/* Preview up to 3 course names in the group */}
-                      <p className="mt-1.5 text-xs text-gray-600">
-                        <strong className="text-gray-800">{g.courses.length}</strong>{" "}
-                        {g.courses.length === 1 ? "course" : "courses"}
-                        {g.courses.length > 0 &&
-                          ` · ${g.courses
-                            .slice(0, 3)
-                            .map((c) => c.courseName || c.courseId)
-                            .join(", ")}${g.courses.length > 3 ? ` +${g.courses.length - 3} more` : ""}`}
-                      </p>
+                        {/* Preview up to 3 course names in the group */}
+                        <p className="mt-1.5 text-xs text-gray-600">
+                          <strong className="text-gray-800">{g.courses.length}</strong>{" "}
+                          {g.courses.length === 1 ? "course" : "courses"}
+                          {g.courses.length > 0 &&
+                            ` · ${g.courses
+                              .slice(0, 3)
+                              .map((c) => c.courseName || c.courseId)
+                              .join(", ")}${g.courses.length > 3 ? ` +${g.courses.length - 3} more` : ""}`}
+                        </p>
+                      </div>
 
                       {/* Confirm delete inline inside the card */}
                       {confirmId === g.id ? (
@@ -344,7 +342,7 @@ export default function CourseGroupsPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmId(g.id)}
-                            className="ml-auto rounded-lg border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                            className="rounded-lg border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-50"
                           >
                             Delete
                           </button>
@@ -358,127 +356,116 @@ export default function CourseGroupsPage() {
           )}
         </section>
 
-        {/* Right column: create or edit form */}
-        <div
-          key={formKey}
-          ref={formRef}
-          className={`scroll-mt-4 rounded-2xl border bg-white p-6 shadow-sm transition-all duration-300 lg:col-span-3 ${
-            editing ? "border-indigo-300 ring-2 ring-indigo-100" : "border-gray-200"
-          }`}
+      </div>
+
+      <GroupFormModal
+        open={modalOpen}
+        title={editing ? "Update Course Group" : "Create Course Group"}
+        description="A course can belong to multiple groups at the same time."
+        onClose={closeModal}
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={saving}
+              onClick={closeModal}
+              className="rounded-lg px-4 py-2 text-sm font-semibold"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="course-group-form"
+              loading={saving}
+              className="rounded-lg px-5 py-2 text-sm font-semibold transition active:scale-[0.98]"
+            >
+              {editing ? "Save Changes" : "Create Group"}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="course-group-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
+          className="space-y-6"
         >
-          {/* Banner shown only while editing an existing group */}
           {editing && (
-            <div className="mb-4">
-              <StatusBanner tone="info" title={`Editing “${editing.name}”`} onClose={startNew}>
-                Update the group name, active state, or assigned programmes below.
-              </StatusBanner>
-            </div>
+            <StatusBanner tone="info" title={`Editing “${editing.name}”`} onClose={startNew}>
+              Update the group name, active state, or assigned programmes below.
+            </StatusBanner>
           )}
 
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
-            {editing ? "Edit Group" : "Create Group"}
-          </span>
-          <h2 className="mt-0.5 text-lg font-bold text-gray-900">
-            {editing ? "Update Course Group" : "New Course Group"}
-          </h2>
-          <p className="mt-0.5 text-xs text-gray-500">
-            A course can belong to multiple groups at the same time.
-          </p>
+          {/* Step 1: Group name and active toggle */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
+              <StepBadge step={1} done={Boolean(name.trim())} /> Group Name
+            </div>
+            <input
+              ref={nameRef}
+              type="text"
+              placeholder="e.g. Computing, Business, Engineering"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameError("");
+              }}
+              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
+                nameError
+                  ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-200"
+                  : "border-gray-300 bg-white focus:border-brand focus:ring-brand-light"
+              }`}
+            />
+            {nameError && <p className="text-xs font-medium text-red-600">{nameError}</p>}
+            <Switch
+              checked={active}
+              onChange={setActive}
+              label="Active"
+              hint="inactive groups are kept but not used for routing"
+            />
+          </div>
 
-          <div className="mt-5 space-y-6">
-            {/* Step 1: Group name and active toggle */}
-            <div className="space-y-3">
+          {/* Step 2: Pick programmes for this group */}
+          <div className="space-y-3 border-t border-gray-100 pt-5">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
-                <StepBadge step={1} done={Boolean(name.trim())} /> Group Name
+                <StepBadge step={2} done={selected.size > 0} /> Programmes
               </div>
-              <input
-                ref={nameRef}
-                type="text"
-                placeholder="e.g. Computing, Business, Engineering"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setNameError("");
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") void save();
-                }}
-                className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
-                  nameError
-                    ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-200"
-                    : "border-gray-300 bg-white focus:border-indigo-500 focus:ring-indigo-200"
-                }`}
-              />
-              {nameError && <p className="text-xs font-medium text-red-600">{nameError}</p>}
-              <Switch
-                checked={active}
-                onChange={setActive}
-                label="Active"
-                hint="inactive groups are kept but not used for routing"
-              />
+              <StatusPill tone={selected.size > 0 ? "green" : "gray"}>
+                {selected.size} added
+              </StatusPill>
             </div>
-
-            {/* Step 2: Pick programmes for this group */}
-            <div className="space-y-3 border-t border-gray-100 pt-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 text-sm font-bold text-gray-900">
-                  <StepBadge step={2} done={selected.size > 0} /> Programmes
-                </div>
-                <StatusPill tone={selected.size > 0 ? "green" : "gray"}>
-                  {selected.size} added
-                </StatusPill>
-              </div>
-              {catalogueLoading ? (
-                <ListSkeleton count={2} />
-              ) : catalogueError ? (
-                <div className="space-y-2">
-                  <ErrorBox error={catalogueError} />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => void loadCatalogue()}
-                    className="rounded-lg text-xs"
-                  >
-                    Retry Loading Catalogue
-                  </Button>
-                </div>
-              ) : (
-                <CoursePicker
-                  courses={pickable}
-                  selectedIds={selected}
-                  savedIds={savedIds}
-                  otherGroups={otherGroups}
-                  onChange={setSelected}
-                />
-              )}
-            </div>
-
-            <ErrorBox error={formError} onClose={() => setFormError(null)} />
-
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-4">
-              {editing && (
+            {catalogueLoading ? (
+              <ListSkeleton count={2} />
+            ) : catalogueError ? (
+              <div className="space-y-2">
+                <ErrorBox error={catalogueError} />
                 <Button
                   type="button"
                   variant="secondary"
-                  disabled={saving}
-                  onClick={startNew}
-                  className="rounded-lg px-4 py-2 text-sm font-semibold"
+                  onClick={() => void loadCatalogue()}
+                  className="rounded-lg text-xs"
                 >
-                  Cancel
+                  Retry Loading Catalogue
                 </Button>
-              )}
-              <Button
-                type="button"
-                loading={saving}
-                onClick={() => void save()}
-                className="rounded-lg px-5 py-2 text-sm font-semibold transition active:scale-[0.98]"
-              >
-                {editing ? "Save Changes" : "Create Group"}
-              </Button>
-            </div>
+              </div>
+            ) : (
+              <CoursePicker
+                courses={pickable}
+                selectedIds={selected}
+                savedIds={savedIds}
+                otherGroups={otherGroups}
+                onChange={setSelected}
+              />
+            )}
           </div>
-        </div>
-      </div>
+
+          <ErrorBox error={formError} onClose={() => setFormError(null)} />
+        </form>
+      </GroupFormModal>
     </div>
   );
 }

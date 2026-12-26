@@ -19,20 +19,37 @@ export default function UnassignedPanel({ refresh, onPick }: {
   }, [refresh]);
 
   return (
-    <section className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
-      <h2 className="mb-2 font-semibold">Waiting for a counsellor ({rows.length})</h2>
-      {failed && <p className="text-sm text-red-600">Could not load this list.</p>}
-      {!failed && rows.length === 0 && <p className="text-sm text-gray-600">Nobody is waiting.</p>}
-      <ul className="max-h-60 space-y-2 overflow-y-auto">
-        {rows.map((r) => (
-          <li key={r.refNo}>
-            <button type="button" onClick={() => onPick(r.refNo)}
-              className="w-full rounded-lg bg-white p-2 text-left text-sm transition hover:shadow-md">
-              <strong>{r.refNo}</strong> · {r.firstName} {r.lastName} · {r.programme ?? "No programme"}
-            </button>
-          </li>
-        ))}
-      </ul>
+    <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+        <h2 className="text-sm font-bold text-gray-900">Waiting for a counsellor</h2>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+          failed ? "bg-red-50 text-red-700" : "bg-brand-light text-brand"
+        }`}>
+          {failed ? "Unavailable" : rows.length}
+        </span>
+      </div>
+      <div className="p-3">
+        {failed && <p className="px-1 py-2 text-sm text-red-700">Could not load this list.</p>}
+        {!failed && rows.length === 0 && <p className="px-1 py-2 text-sm text-gray-600">Nobody is waiting.</p>}
+        <ul className="max-h-60 space-y-2 overflow-y-auto pr-1">
+          {rows.map((r) => (
+            <li key={r.refNo}>
+              <button
+                type="button"
+                onClick={() => onPick(r.refNo)}
+                className="w-full rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-left transition hover:border-brand/30 hover:bg-brand-light/40 focus:outline-none focus:ring-2 focus:ring-brand"
+              >
+                <span className="block truncate text-sm font-semibold text-gray-900">
+                  {r.firstName} {r.lastName}
+                </span>
+                <span className="mt-0.5 block truncate text-xs text-gray-500">
+                  <span className="font-mono">{r.refNo}</span> · {r.programme ?? "No programme"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

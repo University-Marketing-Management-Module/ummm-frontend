@@ -45,7 +45,7 @@ export default function AuditFilterForm({ onSearch }: { onSearch: (f: AuditFilte
       {/* Top row: section eyebrow + active filter count + quick date range pills */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+          <span className="text-xs font-semibold uppercase tracking-wide text-brand">
             Filters
           </span>
           <p className="text-xs text-gray-500">
@@ -64,7 +64,7 @@ export default function AuditFilterForm({ onSearch }: { onSearch: (f: AuditFilte
               key={label}
               type="button"
               onClick={() => quickRange(Number(days))}
-              className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 active:scale-95"
+              className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-700 transition hover:border-brand/30 hover:bg-brand-light hover:text-brand active:scale-95"
             >
               {label}
             </button>
@@ -83,7 +83,7 @@ export default function AuditFilterForm({ onSearch }: { onSearch: (f: AuditFilte
               placeholder={key.endsWith("Date") ? undefined : `Any ${label.toLowerCase()}`}
               value={draft[key]}
               onChange={(e) => update(key, e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
             />
           </label>
         ))}

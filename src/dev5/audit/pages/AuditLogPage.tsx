@@ -44,7 +44,7 @@ export default function AuditLogPage() {
         subtitle="Track who changed what, and when, across admissions workflows."
         summary={
           !needsSignIn && !loading && !error ? (
-            <HeaderStat label="Entries" value={data?.totalElements ?? 0} tone="indigo" />
+            <HeaderStat label="Entries" value={data?.totalElements ?? 0} tone="brand" />
           ) : undefined
         }
       />

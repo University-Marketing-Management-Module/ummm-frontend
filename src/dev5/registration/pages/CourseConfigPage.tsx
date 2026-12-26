@@ -103,11 +103,11 @@ export default function CourseConfigPage() {
         summary={
           !needsSignIn && !loading && !error ? (
             <>
-              <HeaderStat label="Configured" value={configs.length} tone="indigo" />
+              <HeaderStat label="Configured" value={configs.length} tone="brand" />
               <HeaderStat
                 label="IIT Service"
                 value={status?.showBanner ? "Degraded" : "Healthy"}
-                tone={status?.showBanner ? "amber" : "green"}
+                tone={status?.showBanner ? "brand" : "green"}
               />
             </>
           ) : undefined
@@ -135,7 +135,7 @@ export default function CourseConfigPage() {
               <section className="space-y-3 lg:col-span-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold text-gray-900">Saved Overrides</h2>
-                  <StatusPill tone="indigo">{configs.length} courses</StatusPill>
+                  <StatusPill tone="brand">{configs.length} courses</StatusPill>
                 </div>
 
                 {configs.length === 0 ? (
@@ -154,13 +154,13 @@ export default function CourseConfigPage() {
                             onClick={() => pick(c.courseId)}
                             className={`w-full rounded-xl border p-4 text-left shadow-sm transition-all duration-200 ${
                               active
-                                ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-200"
+                                ? "border-brand bg-brand-light/70 ring-2 ring-brand-light"
                                 : "border-gray-200 bg-white hover:border-gray-300 hover:shadow"
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-semibold text-gray-900">{c.courseName}</p>
-                              {active && <StatusPill tone="indigo">Editing</StatusPill>}
+                              {active && <StatusPill tone="brand">Editing</StatusPill>}
                             </div>
                             <p className="mt-1 text-xs text-gray-500">
                               Updated {new Date(c.lastUpdated).toLocaleString()}
@@ -177,13 +177,13 @@ export default function CourseConfigPage() {
               <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-7 lg:col-span-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-brand">
                       Override Editor
                     </span>
                     <h2 className="mt-0.5 text-lg font-bold text-gray-900">Edit Course Overrides</h2>
                   </div>
                   <StatusPill
-                    tone={jsonState === "valid" ? "green" : jsonState === "invalid" ? "red" : "amber"}
+                    tone={jsonState === "valid" ? "green" : jsonState === "invalid" ? "red" : "brand"}
                     dot
                   >
                     {jsonState === "valid"
@@ -201,7 +201,7 @@ export default function CourseConfigPage() {
                       aria-label="Course"
                       value={courseId}
                       onChange={(e) => pick(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-normal text-gray-900 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                      className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-normal text-gray-900 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
                     >
                       <option value="">Choose a course…</option>
                       {courses.map((c) => (
@@ -221,7 +221,7 @@ export default function CourseConfigPage() {
                         type="button"
                         onClick={formatJson}
                         disabled={jsonState === "invalid"}
-                        className="text-xs font-semibold text-indigo-700 transition hover:underline disabled:opacity-40"
+                        className="text-xs font-semibold text-brand transition hover:underline disabled:opacity-40"
                       >
                         Format JSON
                       </button>
@@ -235,7 +235,7 @@ export default function CourseConfigPage() {
                       className={`w-full rounded-xl border p-3.5 font-mono text-sm transition focus:outline-none focus:ring-2 ${
                         jsonState === "invalid"
                           ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-200"
-                          : "border-gray-300 bg-slate-50/60 focus:border-indigo-500 focus:bg-white focus:ring-indigo-200"
+                          : "border-gray-300 bg-slate-50/60 focus:border-brand focus:bg-white focus:ring-brand-light"
                       }`}
                     />
                     {jsonError && <p className="mt-1.5 text-xs font-medium text-red-600">{jsonError}</p>}

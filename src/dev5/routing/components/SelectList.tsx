@@ -2,7 +2,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { StatusPill, type PillTone } from "./Ui";
 
-export type Tone = "green" | "amber" | "grey" | "blue";
+export type Tone = "green" | "brand" | "gray";
 
 /** Generic selectable row used by CoursePicker, Course Groups, and Counsellor Groups. */
 export interface PickItem {
@@ -24,16 +24,15 @@ interface Props {
 
 const PAGE = 8; // Progressive reveal keeps long lists clean without nested inner scrollbars
 
-// Translates legacy PickItem tone names to StatusPill tones
+// Keep item badges aligned with the shared Dev5 palette.
 const TONE_MAP: Record<Tone, PillTone> = {
   green: "green",
-  amber: "amber",
-  grey: "gray",
-  blue: "indigo",
+  brand: "brand",
+  gray: "gray",
 };
 
 /**
- * Highlight — Wraps matching substrings in an amber <mark> tag.
+ * Highlight — Wraps matching substrings in a subtle brand-tinted <mark> tag.
  * Regex special characters are escaped so searching strings like "BSc (Hons)" never throws.
  */
 function Highlight({ text, term }: { text: string; term: string }) {
@@ -44,7 +43,7 @@ function Highlight({ text, term }: { text: string; term: string }) {
     <>
       {parts.map((p, i) =>
         p.toLowerCase() === term.toLowerCase() ? (
-          <mark key={i} className="rounded bg-amber-200 px-0.5 text-gray-900">
+          <mark key={i} className="rounded bg-brand-light px-0.5 text-gray-900">
             {p}
           </mark>
         ) : (
@@ -123,14 +122,14 @@ export default function SelectList({
           {chosen.map((i) => (
             <span
               key={i.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 py-0.5 pl-2.5 pr-1 text-xs font-semibold text-indigo-800 transition-all duration-150"
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-light bg-brand-light py-0.5 pl-2.5 pr-1 text-xs font-semibold text-brand transition-all duration-150"
             >
               {i.title}
               <button
                 type="button"
                 onClick={() => toggle(i.id)}
                 aria-label={`Remove ${i.title}`}
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-indigo-600 transition hover:bg-indigo-200 hover:text-indigo-900"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-brand transition hover:bg-brand-light hover:text-brand"
               >
                 ×
               </button>
@@ -145,7 +144,7 @@ export default function SelectList({
         placeholder={searchPlaceholder}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+        className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
       />
 
       {/* Bulk action bar + live selection counter */}
@@ -171,7 +170,7 @@ export default function SelectList({
           </>
         )}
         <span className="ml-auto font-medium text-gray-600">
-          <strong className="text-indigo-700">{selected.size}</strong> added · showing {visible.length} of {shown.length}
+          <strong className="text-brand">{selected.size}</strong> added · showing {visible.length} of {shown.length}
         </span>
       </div>
 
@@ -188,7 +187,7 @@ export default function SelectList({
             <li
               key={i.id}
               className={`flex items-center justify-between gap-3 px-4 py-2.5 transition-colors duration-150 ${
-                on ? "bg-indigo-50/60" : "hover:bg-gray-50"
+                on ? "bg-brand-light/60" : "hover:bg-gray-50"
               }`}
             >
               <div className="min-w-0">
@@ -220,7 +219,7 @@ export default function SelectList({
                 className={`group min-w-[88px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
                   on
                     ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-                    : "border-indigo-200 bg-white text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50"
+                    : "border-brand-light bg-white text-brand hover:border-brand/50 hover:bg-brand-light"
                 }`}
               >
                 {on ? (

@@ -76,9 +76,9 @@ export default function RejectionPage() {
                     return (
                       <label
                         key={t.value}
-                        className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-indigo-300 ${
+                        className={`cursor-pointer rounded-xl border p-4 transition-all duration-200 focus-within:ring-2 focus-within:ring-brand/30 ${
                           active
-                            ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-200"
+                            ? "border-brand bg-brand-light/70 ring-2 ring-brand-light"
                             : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
                         }`}
                       >
@@ -92,7 +92,7 @@ export default function RejectionPage() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-bold text-gray-900">{t.label}</span>
                           {active && (
-                            <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-white">
                               Selected
                             </span>
                           )}
@@ -114,7 +114,7 @@ export default function RejectionPage() {
                     aria-label="Choose an enquiry"
                     value={form.refNo}
                     onChange={(e) => update({ refNo: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
                   >
                     <option value="">Choose an active enquiry…</option>
                     {options
@@ -133,7 +133,7 @@ export default function RejectionPage() {
                   value={form.refNo}
                   error={errors.refNo}
                   onChange={(e) => update({ refNo: e.target.value })}
-                  className="rounded-lg font-mono focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="rounded-lg font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
                 />
               </div>
 
@@ -157,7 +157,7 @@ export default function RejectionPage() {
                   className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-gray-900 transition focus:outline-none focus:ring-2 ${
                     errors.reason
                       ? "border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-200"
-                      : "border-gray-300 bg-white focus:border-indigo-500 focus:ring-indigo-200"
+                      : "border-gray-300 bg-white focus:border-brand focus:ring-brand-light"
                   }`}
                 />
                 <div className="flex justify-between text-xs">
@@ -172,7 +172,7 @@ export default function RejectionPage() {
               <div className="border-t border-gray-100 pt-5">
                 <Button
                   type="submit"
-                  variant="danger"
+                  variant="primary"
                   className="w-full rounded-lg py-2.5 text-sm font-semibold transition active:scale-[0.98]"
                 >
                   Review &amp; Reject {typeLabel}

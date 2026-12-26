@@ -80,7 +80,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+          <span className="text-xs font-semibold uppercase tracking-wide text-brand">
             Reassignment
           </span>
           <h2 className="mt-0.5 text-lg font-bold text-gray-900">Move an Enquiry</h2>
@@ -88,7 +88,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
             Select an enquiry from the list, pick a counsellor, and record the reason.
           </p>
         </div>
-        {refNo.trim() && <StatusPill tone="indigo">{refNo.trim()}</StatusPill>}
+        {refNo.trim() && <StatusPill tone="brand">{refNo.trim()}</StatusPill>}
       </div>
 
       <div className="mt-5 space-y-5">
@@ -106,7 +106,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
               onRefNoChange(e.target.value);
               setError(null);
             }}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
           />
         </div>
 
@@ -119,7 +119,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
             aria-label="Choose the new counsellor"
             value={counsellorId}
             onChange={(e) => setCounsellorId(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
           >
             <option value="">Choose a counsellor…</option>
             {counsellors.map((r) => (
@@ -142,7 +142,7 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
             maxLength={REASON_MAX}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
           />
           <p className="text-right text-[11px] text-gray-400">
             {reason.length}/{REASON_MAX}
@@ -169,11 +169,11 @@ export default function ReassignPanel({ rows, refNo, onRefNoChange, onSaved }: P
           <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
             Assignment History ({history.length})
           </h3>
-          <ol className="mt-3 space-y-2.5 border-l-2 border-indigo-100 pl-4">
+          <ol className="mt-3 space-y-2.5 border-l-2 border-brand-light pl-4">
             {history.map((h) => (
               <li key={h.id} className="relative text-xs text-gray-600">
-                {/* Timeline dot positioned directly on the left indigo border */}
-                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-indigo-500 ring-2 ring-white" />
+                {/* Timeline dot positioned directly on the left brand border */}
+                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white" />
                 <p className="font-semibold text-gray-900">
                   Moved to {staffName(rows, h.newCounsellorId)}
                 </p>

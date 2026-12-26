@@ -4,7 +4,7 @@
  
  * - Pure presentational component (no internal state): parent owns `value` and updates it via `onPick`.
  * - Using `aria-pressed={active}` lets screen readers announce which chip is currently selected.
- * - Theme matches Dev 2: `slate-900` dark pill for active choice, soft indigo hover for inactive chips.
+ * - Uses the brand color for the active choice and neutral styling for inactive chips.
  */
 export default function ReasonChips({
   reasons,
@@ -28,8 +28,8 @@ export default function ReasonChips({
             onClick={() => onPick(r)}
             className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-95 ${
               active
-                ? "border-slate-900 bg-slate-900 text-white shadow-sm"
-                : "border-gray-200 bg-white text-gray-700 hover:border-indigo-400 hover:bg-indigo-50/60 hover:text-indigo-800"
+                ? "border-brand bg-brand text-white shadow-sm"
+                : "border-gray-200 bg-white text-gray-700 hover:border-brand/50 hover:bg-brand-light/60 hover:text-brand"
             }`}
           >
             {active ? `✓ ${r}` : r}

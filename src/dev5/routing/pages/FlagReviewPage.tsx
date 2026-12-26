@@ -61,7 +61,7 @@ export default function FlagReviewPage() {
             <HeaderStat
               label={FLAG_STATUS_LABELS[status]}
               value={data?.totalElements ?? 0}
-              tone={status === "OPEN" && (data?.totalElements ?? 0) > 0 ? "amber" : "green"}
+              tone={status === "OPEN" && (data?.totalElements ?? 0) > 0 ? "brand" : "green"}
             />
           ) : undefined
         }
@@ -85,7 +85,7 @@ export default function FlagReviewPage() {
                   }}
                   className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
                     active
-                      ? "bg-slate-900 text-white shadow-sm"
+                      ? "bg-brand text-white shadow-sm"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                 >

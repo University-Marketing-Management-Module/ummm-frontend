@@ -12,11 +12,11 @@ interface Props {
   onDecide: (flag: Flag, decision: FlagDecision, note: string) => Promise<void>;
 }
 
-// Maps backend FlagStatus values to Dev 2 status pill colors so status is scannable at a glance
+// Maps backend flag states to the shared brand, success, and neutral status colors.
 const FLAG_TONE: Record<Flag["status"], PillTone> = {
-  OPEN: "amber",
+  OPEN: "brand",
   KEPT_SEPARATE: "green",
-  LINKED: "indigo",
+  LINKED: "brand",
 };
 
 /**
@@ -25,7 +25,7 @@ const FLAG_TONE: Record<Flag["status"], PillTone> = {
  
  * - Two-step confirmation (`pending` state) prevents accidental permanent decisions.
  * - `saving` disables buttons during the async PATCH request to prevent duplicate submissions.
- * - Open flags pulse gently with an amber dot to draw reviewer attention.
+ * - Open flags pulse gently with a brand-colored dot to draw reviewer attention.
  */
 export default function FlagCard({ flag, onDecide }: Props) {
   const [note, setNote] = useState("");
@@ -73,9 +73,9 @@ export default function FlagCard({ flag, onDecide }: Props) {
       {flag.status === "OPEN" && (
         <div className="mt-4 border-t border-gray-100 pt-4">
           {pending ? (
-            // Step 2: Inline confirmation warning (Dev 2 amber alert palette)
+            // Step 2: Inline confirmation warning uses the brand accent.
             <FadeIn>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand-light p-3.5 text-xs text-brand">
                 <span>
                   Confirm marking pair as{" "}
                   <strong>{FLAG_STATUS_LABELS[pending].toLowerCase()}</strong>? This cannot be undone.
@@ -94,7 +94,7 @@ export default function FlagCard({ flag, onDecide }: Props) {
                     type="button"
                     disabled={saving}
                     onClick={() => void confirm()}
-                    className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving ? "Please wait..." : "Confirm Decision"}
                   </button>
@@ -110,7 +110,7 @@ export default function FlagCard({ flag, onDecide }: Props) {
                 maxLength={NOTE_MAX}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
               />
               <div className="flex flex-wrap gap-2">
                 <Button

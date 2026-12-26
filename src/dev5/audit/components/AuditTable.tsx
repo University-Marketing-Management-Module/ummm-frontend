@@ -5,17 +5,16 @@ import type { AuditEntry } from "../types";
 /**
  * Maps audit action names to semantic badge tones so reviewers can spot critical events immediately:
  * - red: destructive actions (REJECT, DELETE)
- * - amber: review alerts (FLAG)
  * - green: positive / creation events (CREATED, ASSIGNED, VERIFIED)
- * - indigo: modifications (UPDATED, REASSIGNED)
+ * - brand: review alerts and modifications
  */
 function actionTone(action: string): PillTone {
   const a = action.toUpperCase();
   if (a.includes("REJECT") || a.includes("DELETE")) return "red";
-  if (a.includes("FLAG")) return "amber";
+  if (a.includes("FLAG")) return "brand";
   if (a.includes("CREATED") || a.includes("ASSIGNED") || a.includes("VERIFIED")) return "green";
-  if (a.includes("UPDATED") || a.includes("REASSIGNED")) return "indigo";
-  return "blue";
+  if (a.includes("UPDATED") || a.includes("REASSIGNED")) return "brand";
+  return "brand";
 }
 
 /**

@@ -74,7 +74,7 @@ export default function WorkloadPage() {
           !needsSignIn && !loading && !error ? (
             <>
               <HeaderStat label="Counsellors" value={rows.length} />
-              <HeaderStat label="Assigned" value={totalAssigned} tone="indigo" />
+              <HeaderStat label="Assigned" value={totalAssigned} tone="brand" />
             </>
           ) : undefined
         }
@@ -83,19 +83,25 @@ export default function WorkloadPage() {
       {needsSignIn ? (
         <SignInCard onDone={load} />
       ) : (
-        // Two columns on desktop: counsellor list on the left, reassign form on the right
-        <div className="grid items-start gap-6 lg:grid-cols-5">
+        // Keep the reassignment form readable by stacking both panels until wide desktop screens.
+        <div className="grid items-start gap-6 xl:grid-cols-5">
           {/* Left side: counsellor cards and their assigned enquiries */}
-          <section className="space-y-3 lg:col-span-3">
+          <section className="space-y-3 xl:col-span-3">
             <ErrorBox error={error} onClose={() => setError(null)} />
 
-            <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+            <div>
+              <h2 className="text-sm font-bold text-gray-900">Counsellor assignments</h2>
+              <p className="mt-1 text-xs text-gray-500">Select an enquiry to prepare a reassignment.</p>
+            </div>
+            <div>
+              <label htmlFor="workload-search" className="sr-only">Search assigned enquiries</label>
               <input
+                id="workload-search"
                 type="text"
                 placeholder="Search assigned enquiries by name or reference…"
                 value={find}
                 onChange={(e) => setFind(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-light"
               />
             </div>
 
@@ -125,7 +131,7 @@ export default function WorkloadPage() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <StatusPill tone={r.assignedCount > 0 ? "indigo" : "gray"}>
+                            <StatusPill tone={r.assignedCount > 0 ? "brand" : "gray"}>
                               {r.assignedCount} assigned
                             </StatusPill>
                             <button
@@ -149,13 +155,14 @@ export default function WorkloadPage() {
                                   const selected = refNo === q.refNo;
                                   return (
                                     <li key={q.refNo}>
+                                      {/* Brand highlight marks the enquiry selected for reassignment. */}
                                       <button
                                         type="button"
                                         title={q.refNo}
                                         onClick={() => setRefNo(q.refNo)}
                                         className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-all duration-150 ${
                                           selected
-                                            ? "border-indigo-500 bg-indigo-50 font-semibold text-indigo-900 ring-2 ring-indigo-200"
+                                            ? "border-brand bg-brand-light font-semibold text-brand ring-2 ring-brand-light"
                                             : "border-transparent bg-gray-50/70 text-gray-800 hover:border-gray-200 hover:bg-gray-100"
                                         }`}
                                       >
@@ -180,7 +187,7 @@ export default function WorkloadPage() {
           </section>
 
           {/* Right side: waiting list, then the form to assign or move the selected enquiry */}
-          <div className="lg:col-span-2">
+          <div className="space-y-4 xl:col-span-2">
             <UnassignedPanel refresh={rows} onPick={setRefNo} />
             <ReassignPanel
               rows={rows}
