@@ -55,20 +55,20 @@ function NavigationLinks({
   return (
     <nav
       aria-label="Staff sections"
-      className="flex-1 overflow-y-auto px-2 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-visible"
+      className="min-h-0 flex-1 overflow-y-auto py-3"
     >
       {STAFF_NAV_GROUPS.map((group) => (
         <section key={group} role="group" aria-label={`${group} pages`} className="mb-5">
           {expanded && (
-            <h2 className="mb-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
+            <h2 className="mb-1 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-brand">
               {group}
             </h2>
           )}
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {STAFF_NAV_ITEMS.filter((item) => item.group === group).map((item) => {
               const isActive = pathname === item.href;
               return (
-                <li key={item.key}>
+                <li key={item.key} className="relative">
                   <Link
                     href={item.href}
                     title={expanded ? undefined : item.label}
@@ -76,17 +76,23 @@ function NavigationLinks({
                     aria-current={isActive ? "page" : undefined}
                     onClick={onNavigate}
                     tabIndex={interactive ? undefined : -1}
-                    className={`flex items-center gap-3 rounded-lg border-l-2 px-3 py-2 text-sm transition-colors ${
-                      expanded ? "" : "justify-center gap-0 px-0"
+                    className={`mx-auto flex h-11 items-center gap-3 rounded-lg text-sm transition-colors ${
+                      expanded ? "w-full px-3" : "w-11 justify-center px-0"
                     } ${
                       isActive
-                        ? "border-brand bg-brand-light font-semibold text-brand"
-                        : "border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                        ? "bg-brand-light font-semibold text-brand"
+                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                     }`}
                   >
                     <SidebarIcon name={item.icon} />
                     {expanded && <span className="truncate">{item.label}</span>}
                   </Link>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r bg-brand"
+                    />
+                  )}
                 </li>
               );
             })}
@@ -152,25 +158,41 @@ export default function StaffSidebar({
       <aside
         aria-label="Staff sidebar"
         style={{ width: `${expanded ? 256 : 72}px` }}
-        className="hidden shrink-0 flex-col border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out lg:flex"
+        className="sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out lg:flex"
       >
-        <div className={`flex h-14 shrink-0 items-center border-b border-gray-200 ${
-          expanded ? "justify-between px-4" : "justify-center px-2"
-        }`}>
-          {expanded && <span className="truncate text-sm font-semibold text-gray-900">Workspace</span>}
+        <NavigationLinks expanded={expanded} />
+        <div className="shrink-0 border-t border-gray-200 p-3">
+          <div
+            className={`mb-3 flex items-center rounded-xl border border-gray-200/80 bg-white/70 p-2 shadow-sm backdrop-blur-md ${
+              expanded ? "gap-3 p-2" : "justify-center p-1"
+            }`}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-light text-sm font-semibold text-brand">
+              S
+            </span>
+            {expanded && (
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-gray-800">Staff account</span>
+                <span className="block text-xs text-gray-500">Staff portal</span>
+              </span>
+            )}
+          </div>
           <button
             type="button"
             aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
+            title={expanded ? undefined : "Expand sidebar"}
             aria-expanded={expanded}
             onClick={onToggle}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand"
+            className={`mx-auto flex h-11 items-center rounded-lg text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand ${
+              expanded ? "w-full gap-2 px-2" : "w-11 justify-center"
+            }`}
           >
-            <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="M4 6h16M4 12h16M4 18h16" />
+            <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d={expanded ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
             </svg>
+            {expanded && <span>Collapse sidebar</span>}
           </button>
         </div>
-        <NavigationLinks expanded={expanded} />
       </aside>
 
       <div
@@ -194,7 +216,7 @@ export default function StaffSidebar({
         aria-modal="true"
         aria-labelledby="staff-mobile-sidebar-title"
         aria-hidden={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 max-w-[85vw] flex-col border-r border-gray-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[85vw] flex-col border-r border-gray-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

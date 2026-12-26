@@ -280,7 +280,7 @@ export default function CourseGroupsPage() {
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="break-words text-sm font-bold text-gray-900">{g.name}</h3>
+                          <h3 className="break-words text-sm font-bold capitalize text-gray-900">{g.name}</h3>
                           <StatusPill tone={g.active ? "green" : "gray"} dot>
                             {g.active ? "Active" : "Inactive"}
                           </StatusPill>
@@ -290,11 +290,14 @@ export default function CourseGroupsPage() {
                         <p className="mt-1.5 text-xs text-gray-600">
                           <strong className="text-gray-800">{g.courses.length}</strong>{" "}
                           {g.courses.length === 1 ? "course" : "courses"}
-                          {g.courses.length > 0 &&
-                            ` · ${g.courses
-                              .slice(0, 3)
-                              .map((c) => c.courseName || c.courseId)
-                              .join(", ")}${g.courses.length > 3 ? ` +${g.courses.length - 3} more` : ""}`}
+                          {g.courses.length > 0 && (
+                            <span className="capitalize">
+                              {` · ${g.courses
+                                .slice(0, 3)
+                                .map((c) => c.courseName || c.courseId)
+                                .join(", ")}${g.courses.length > 3 ? ` +${g.courses.length - 3} more` : ""}`}
+                            </span>
+                          )}
                         </p>
                       </div>
 
