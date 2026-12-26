@@ -60,7 +60,7 @@ function DocumentRow({ access, item, onChanged }: { access: StoredAccess; item: 
     }
 
     return (
-        <li className="rounded border border-gray-200 bg-white p-4">
+        <li className="rounded-xl border border-gray-200 bg-white p-4">
             <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span className="font-medium">{item.documentName}</span>
                 <Badge tone={item.mandatory ? "blue" : "gray"}>{item.mandatory ? "Required" : "Optional"}</Badge>

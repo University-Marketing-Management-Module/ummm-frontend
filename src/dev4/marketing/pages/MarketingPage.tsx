@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/shared/components";
 import { useSession } from "@/shared/hooks/useSession";
 import { logout } from "@/shared/lib/auth";
+import PageShell from "@/dev4/common/PageShell";
 import StaffSignIn from "@/dev4/application/components/StaffSignIn";
 import CampaignsPanel from "../components/CampaignsPanel";
 import DashboardPanel from "../components/DashboardPanel";
@@ -22,11 +23,7 @@ function Marketing() {
     const [tab, setTab] = useState<TabKey>("dashboard");
 
     return (
-        <div>
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Marketing</h1>
-                <Button variant="secondary" onClick={logout}>Sign out</Button>
-            </div>
+        <PageShell label="Staff" title="Marketing" actions={<Button variant="secondary" onClick={logout}>Sign out</Button>}>
 
             <div className="mb-6 flex gap-2 border-b border-gray-200" role="tablist">
                 {TABS.map((t) => (
@@ -47,6 +44,6 @@ function Marketing() {
             {tab === "dashboard" && <DashboardPanel />}
             {tab === "campaigns" && <CampaignsPanel />}
             {tab === "events" && <EventsPanel />}
-        </div>
+        </PageShell>
     );
 }

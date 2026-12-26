@@ -6,6 +6,7 @@ import type { Column } from "@/shared/components";
 import { useAsync } from "@/shared/hooks/useAsync";
 import { useSession } from "@/shared/hooks/useSession";
 import { logout } from "@/shared/lib/auth";
+import PageShell from "@/dev4/common/PageShell";
 import { getApplications } from "../api";
 import StaffSignIn from "../components/StaffSignIn";
 import { APPLICATION_STATUS, DOCUMENT_STATUS } from "../constants";
@@ -54,12 +55,7 @@ function List() {
     }
 
     return (
-        <div>
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Applications</h1>
-                <Button variant="secondary" onClick={logout}>Sign out</Button>
-            </div>
-
+        <PageShell label="Staff" title="Applications" actions={<Button variant="secondary" onClick={logout}>Sign out</Button>}>
             <div className="mb-4 grid gap-3 sm:grid-cols-4 sm:items-end">
                 <Select label="Status" options={toOptions(APPLICATION_STATUS)} placeholder="Any" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} />
                 <Select label="Documents" options={toOptions(DOCUMENT_STATUS)} placeholder="Any" value={form.documentCompletion} onChange={(e) => setForm({ ...form, documentCompletion: e.target.value })} />
@@ -81,6 +77,6 @@ function List() {
                     </>
                 )
             )}
-        </div>
+        </PageShell>
     );
 }
