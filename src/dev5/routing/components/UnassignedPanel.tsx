@@ -10,13 +10,29 @@ export default function UnassignedPanel({ refresh, onPick }: {
   onPick: (refNo: string) => void;
 }) {
   const [rows, setRows] = useState<Waiting[]>([]);
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setFailed(false);
+    setRows([]);
     authApi<Waiting[]>("/assignments/unassigned")
-      .then((data) => { setRows(data); setFailed(false); })
-      .catch(() => setFailed(true));
-  }, [refresh]);
+      .then((data) => {
+        if (!cancelled) setRows(data);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refresh, reloadKey]);
 
   return (
     <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -25,14 +41,26 @@ export default function UnassignedPanel({ refresh, onPick }: {
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
           failed ? "bg-red-50 text-red-700" : "bg-brand-light text-brand"
         }`}>
-          {failed ? "Unavailable" : rows.length}
+          {loading ? "Loading" : failed ? "Unavailable" : rows.length}
         </span>
       </div>
       <div className="p-3">
-        {failed && <p className="px-1 py-2 text-sm text-red-700">Could not load this list.</p>}
-        {!failed && rows.length === 0 && <p className="px-1 py-2 text-sm text-gray-600">Nobody is waiting.</p>}
+        {loading && <p role="status" className="px-1 py-2 text-sm text-gray-600">Loading unassigned enquiries…</p>}
+        {failed && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2">
+            <p className="text-sm text-red-700">Could not load this list.</p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+        {!loading && !failed && rows.length === 0 && <p className="px-1 py-2 text-sm text-gray-600">Nobody is waiting.</p>}
         <ul className="max-h-60 space-y-2 overflow-y-auto pr-1">
-          {rows.map((r) => (
+          {!loading && !failed && rows.map((r) => (
             <li key={r.refNo}>
               <button
                 type="button"

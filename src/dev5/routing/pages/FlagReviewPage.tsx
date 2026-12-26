@@ -79,11 +79,12 @@ export default function FlagReviewPage() {
                 <button
                   key={key}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setStatus(key);
                     setPage(0); // Go back to the first page on tab switch
                   }}
-                  className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.98] ${
+                  className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-1 active:scale-[0.98] ${
                     active
                       ? "bg-brand text-white shadow-sm"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"

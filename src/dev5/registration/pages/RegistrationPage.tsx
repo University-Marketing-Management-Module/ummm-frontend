@@ -81,8 +81,8 @@ export default function RegistrationPage() {
           !needsSignIn && !loading && !error ? (
             <>
               <HeaderStat label="Total" value={data?.totalElements ?? 0} />
-              <HeaderStat label="Verified" value={verifiedCount} tone="green" />
-              <HeaderStat label="Pending" value={pendingCount} tone={pendingCount > 0 ? "brand" : "neutral"} />
+              <HeaderStat label="Verified (page)" value={verifiedCount} tone="green" />
+              <HeaderStat label="Pending (page)" value={pendingCount} tone={pendingCount > 0 ? "brand" : "neutral"} />
             </>
           ) : undefined
         }
