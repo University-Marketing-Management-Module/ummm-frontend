@@ -1,18 +1,29 @@
 "use client";
-// SCREEN: manager enquiry list. API: /manager/enquiries and export.csv
+// Screen where managers filter all enquiries and export the results as a CSV file.
 import Link from "next/link";
 import { useState } from "react";
-import { useEnquiryOptions } from "../hooks/useEnquiryOptions";
-import { Button, ErrorMessage, Spinner, Table, TextInput, type Column } from "@/shared/components";
+import { Button, TextInput } from "@/shared/components";
+import FadeIn from "../components/FadeIn";
 import SignInCard from "../components/SignInCard";
-import { PageHeader } from "../components/Ui";
+import {
+  EmptyState,
+  ErrorBox,
+  HeaderStat,
+  ListSkeleton,
+  PageHeader,
+  PaginationBar,
+  StatusPill,
+  explainError,
+  type PillTone,
+} from "../components/Ui";
 import { EMPTY_ENQUIRY_FILTERS, PAGE_SIZE } from "../constants";
+import { useEnquiryOptions } from "../hooks/useEnquiryOptions";
 import { useManagerEnquiries } from "../hooks/useManagerEnquiries";
 import { pageCount } from "../paging";
-import type { EnquiryFilters, ManagerEnquiry } from "../types";
+import type { EnquiryFilters } from "../types";
 import { validateYear } from "../utils";
 
-// One entry per filter box
+// List of filter fields rendered in the top card
 const FILTER_FIELDS: { key: keyof EnquiryFilters; label: string }[] = [
   { key: "source", label: "Source" },
   { key: "programme", label: "Programme" },
@@ -22,86 +33,219 @@ const FILTER_FIELDS: { key: keyof EnquiryFilters; label: string }[] = [
   { key: "intake", label: "Intake" },
 ];
 
-// One entry per table column; "-" means no value
-const COLUMNS: Column<ManagerEnquiry>[] = [
-  { header: "Reference", render: (e) => e.refNo },
-  { header: "Name", render: (e) => `${e.firstName} ${e.lastName ?? ""}` },
-  { header: "Programme", render: (e) => e.programme ?? "-" },
-  { header: "Source", render: (e) => e.source ?? "-" },
-  { header: "Entry path", render: (e) => e.entryPath ?? "-" },
-  { header: "Status", render: (e) => e.status },
-  { header: "Action", render: (e) => e.status === "REJECTED" ? "-" : (
-    <Link className="text-red-600 hover:underline" href={`/staff/rejections?ref=${encodeURIComponent(e.refNo)}`}>Reject</Link>
-  ) },
-];
+// Pick a badge color based on the enquiry status text
+function statusTone(status: string): PillTone {
+  const s = status.toUpperCase();
+  if (s.includes("REJECT") || s.includes("CANCEL")) return "red";
+  if (s.includes("ENROLL") || s.includes("COMPLETE") || s.includes("CONVERT")) return "green";
+  if (s.includes("PENDING") || s.includes("NEW") || s.includes("OPEN")) return "amber";
+  return "indigo";
+}
 
-/** Managers filter all enquiries and download the result as CSV. */
 export default function ManagerEnquiriesPage() {
   const {
-    data, loading, needsSignIn, error, reload,
-    page, search, goTo, exportCsv, exporting, exportError,
+    data,
+    loading,
+    needsSignIn,
+    error,
+    reload,
+    page,
+    search,
+    goTo,
+    exportCsv,
+    exporting,
+    exportError,
   } = useManagerEnquiries();
-  // "draft" is what is being typed; nothing is requested until Search
+
+  // What the user is currently typing before clicking Search
   const [draft, setDraft] = useState<EnquiryFilters>(EMPTY_ENQUIRY_FILTERS);
   const options = useEnquiryOptions();
-  // Choices come from real data, so nothing has to be typed or guessed
-  const choices = (key: keyof EnquiryFilters) => Array.from(new Set(
-    options.map((o) => (o as unknown as Record<string, string | null>)[key]).filter(Boolean))) as string[];
+
+  // Collect unique autocomplete values for each filter box
+  const choices = (key: keyof EnquiryFilters) =>
+    Array.from(
+      new Set(options.map((o) => (o as unknown as Record<string, string | null>)[key]).filter(Boolean)),
+    ) as string[];
+
   const yearError = validateYear(draft.year);
   const pages = pageCount(data?.totalElements ?? 0, PAGE_SIZE);
+  const activeFilters = Object.values(draft).filter((v) => v.trim()).length;
+  const rows = data?.content ?? [];
 
   return (
-    <div>
-      <PageHeader active="enquiries" title="Enquiries" subtitle="Filter all enquiries and export them." />
+    <div className="space-y-6 pb-16">
+      <PageHeader
+        active="enquiries"
+        title="Enquiries"
+        subtitle="Filter all prospective student enquiries and export results to CSV."
+        summary={
+          !needsSignIn && !loading && !error ? (
+            <HeaderStat label="Matching" value={data?.totalElements ?? 0} tone="indigo" />
+          ) : undefined
+        }
+      />
 
-      {needsSignIn ? <SignInCard onDone={reload} /> : (
-        <>
-          {/* Filter form: Enter key or Search button submits */}
-          <form onSubmit={(e) => { e.preventDefault(); if (!yearError) search(draft); }}>
-            <div className="grid gap-x-3 sm:grid-cols-3">
+      {needsSignIn ? (
+        <SignInCard onDone={reload} />
+      ) : (
+        <div className="space-y-5">
+          {/* Filter card + CSV export button */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!yearError) search(draft);
+            }}
+            className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                  Filter Enquiries
+                </span>
+                <p className="text-xs text-gray-500">
+                  {activeFilters > 0
+                    ? `${activeFilters} filter${activeFilters === 1 ? "" : "s"} entered`
+                    : "Choose any combination of filters below."}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                loading={exporting}
+                disabled={!data?.totalElements}
+                onClick={exportCsv}
+                className="rounded-lg px-4 py-1.5 text-xs font-semibold transition active:scale-[0.98]"
+              >
+                Export CSV
+              </Button>
+            </div>
+
+            <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
               {FILTER_FIELDS.map(({ key, label }) => (
-                <TextInput key={key} label={label} value={draft[key]} list={`list-${key}`}
-                  placeholder="Click to choose"
+                <TextInput
+                  key={key}
+                  label={label}
+                  value={draft[key]}
+                  list={`list-${key}`}
+                  placeholder="Any value…"
                   error={key === "year" ? yearError : undefined}
-                  onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} />
+                  onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+                  className="rounded-lg focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                />
               ))}
             </div>
+
+            {/* Browser suggestions for each filter field */}
             {FILTER_FIELDS.map(({ key }) => (
               <datalist key={key} id={`list-${key}`}>
-                {choices(key).map((v) => <option key={v} value={v} />)}
+                {choices(key).map((v) => (
+                  <option key={v} value={v} />
+                ))}
               </datalist>
             ))}
-            <div className="mb-4 flex gap-2">
-              <Button type="submit" disabled={!!yearError}>Search</Button>
-              <Button type="button" variant="secondary"
-                onClick={() => { setDraft(EMPTY_ENQUIRY_FILTERS); search(EMPTY_ENQUIRY_FILTERS); }}>
-                Clear
+
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-4">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setDraft(EMPTY_ENQUIRY_FILTERS);
+                  search(EMPTY_ENQUIRY_FILTERS);
+                }}
+                className="rounded-lg px-4 py-2 text-xs font-semibold"
+              >
+                Clear Filters
               </Button>
-              <Button type="button" variant="secondary" loading={exporting}
-                disabled={!data?.totalElements} onClick={exportCsv}>
-                Export CSV
+              <Button
+                type="submit"
+                disabled={Boolean(yearError)}
+                className="rounded-lg px-5 py-2 text-xs font-semibold transition active:scale-[0.98]"
+              >
+                Search Enquiries
               </Button>
             </div>
           </form>
 
-          <ErrorMessage error={error} />
-          <ErrorMessage error={exportError} />
+          <ErrorBox error={error} />
+          <ErrorBox error={exportError ? explainError(exportError) : null} />
 
-          {/* Spinner while loading, then the table (it has its own empty message) */}
-          {loading ? <Spinner /> : !error && (
-            <Table columns={COLUMNS} rows={data?.content ?? []} rowKey={(e) => e.refNo}
-              empty="No enquiries match these filters." />
+          {/* Results table */}
+          {loading ? (
+            <ListSkeleton count={4} />
+          ) : !error && rows.length === 0 ? (
+            <EmptyState
+              title="No matching enquiries"
+              text="Try removing or adjusting some filters to see more results."
+            />
+          ) : !error && (
+            <FadeIn>
+              <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Reference</th>
+                        <th className="px-4 py-3 font-semibold">Name</th>
+                        <th className="px-4 py-3 font-semibold">Programme</th>
+                        <th className="px-4 py-3 font-semibold">Source</th>
+                        <th className="px-4 py-3 font-semibold">Entry Path</th>
+                        <th className="px-4 py-3 font-semibold">Status</th>
+                        <th className="px-4 py-3 text-right font-semibold">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {rows.map((e) => (
+                        <tr key={e.refNo} className="transition-colors hover:bg-gray-50/80">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-slate-900">
+                            {e.refNo}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-gray-900">
+                            {e.firstName} {e.lastName ?? ""}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-gray-700">
+                            {e.programme ?? <span className="text-gray-400">—</span>}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-gray-600">
+                            {e.source ?? <span className="text-gray-400">—</span>}
+                          </td>
+                          {/* Show friendly names instead of raw enum strings */}
+                          <td className="px-4 py-3 text-xs text-gray-600">
+                            {e.entryPath === "KNOW_PROCESS"
+                              ? "Self-service"
+                              : e.entryPath === "NEED_COUNSELLOR"
+                                ? "Guided"
+                                : e.entryPath ?? <span className="text-gray-400">—</span>}
+                          </td>
+                          <td className="px-4 py-3">
+                            <StatusPill tone={statusTone(e.status)} dot>
+                              {e.status.replace(/_/g, " ")}
+                            </StatusPill>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {/* Already rejected enquiries cannot be rejected again */}
+                            {e.status === "REJECTED" ? (
+                              <span className="text-xs text-gray-400">—</span>
+                            ) : (
+                              // Opens the Rejections page with this ref number already filled in
+                              <Link
+                                href={`/staff/rejections?ref=${encodeURIComponent(e.refNo)}`}
+                                className="inline-flex rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-100"
+                              >
+                                Reject
+                              </Link>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </FadeIn>
           )}
 
-          {/* Paging buttons, only when there is more than one page */}
-          {pages > 1 && (
-            <div className="mt-4 flex items-center gap-3 text-sm">
-              <Button variant="secondary" disabled={page === 0} onClick={() => goTo(page - 1)}>Previous</Button>
-              <span>Page {page + 1} of {pages}</span>
-              <Button variant="secondary" disabled={page + 1 >= pages} onClick={() => goTo(page + 1)}>Next</Button>
-            </div>
-          )}
-        </>
+          <PaginationBar page={page} pages={pages} total={data?.totalElements} onChange={goTo} />
+        </div>
       )}
     </div>
   );
