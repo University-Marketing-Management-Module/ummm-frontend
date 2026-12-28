@@ -25,8 +25,7 @@ import type {
   PreferredContactMethod,
 } from "../types";
 import {
-  formatSourceLabel,
-  normalizeSource,
+  normalizePhone,
   requiresGuardian,
   validateDetailsStep,
 } from "../utils";
@@ -99,7 +98,7 @@ export default function StaffEnquiryPage() {
       lastName: values.lastName.trim(),
       ageGroup: values.ageGroup,
       source: values.source,
-      phone: values.phone.trim(),
+      phone: normalizePhone(values.phone),
       email: values.email.trim(),
       helpMessage: values.helpMessage.trim() || undefined,
       programmeId: values.programmeId || undefined,
@@ -116,7 +115,7 @@ export default function StaffEnquiryPage() {
         ? {
             guardianName: values.guardianName.trim(),
             relationship: values.relationship,
-            guardianPhone: values.guardianPhone.trim(),
+            guardianPhone: normalizePhone(values.guardianPhone),
             guardianEmail: values.guardianEmail.trim() || undefined,
             guardianConsent: values.guardianConsent,
             submittedByParent: values.submittedByParent,
@@ -161,8 +160,8 @@ export default function StaffEnquiryPage() {
               <Select
                 label="Intake source *"
                 value={values.source}
-                onChange={(event) => updateField("source", normalizeSource(event.target.value))}
-                options={sources.map((src) => ({ value: src, label: formatSourceLabel(src) }))}
+                onChange={(event) => updateField("source", event.target.value)}
+                options={sources.map((opt) => ({ value: opt.code, label: opt.name }))}
               />
               <Select
                 label="Entry path *"

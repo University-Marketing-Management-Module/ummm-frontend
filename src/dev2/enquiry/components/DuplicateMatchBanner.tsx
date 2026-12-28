@@ -2,20 +2,37 @@
 
 import { Button } from "@/shared/components";
 import type { DuplicateCheckResponse, EnquirySummaryDto } from "../types";
+import OtpVerifyField from "./OtpVerifyField";
+
+export type DuplicateOtpPromptProps = {
+  target: string;
+  code: string;
+  onCodeChange: (code: string) => void;
+  sentTo: string;
+  verified: boolean;
+  sending: boolean;
+  verifying: boolean;
+  error: unknown;
+  onSend: () => void;
+  onVerify: () => void;
+};
 
 type Props = {
   result: DuplicateCheckResponse;
   usingExisting: boolean;
   onUseExisting: (existing: EnquirySummaryDto) => void;
   onKeepNew: () => void;
+  otpPrompt?: DuplicateOtpPromptProps;
 };
 
 // Prompt shown when email + phone matches an existing enquiry or triggers shared-contact detection (FR-ENQ-02).
+// Requires OTP proof before exposing saved personal details on an exact match.
 export default function DuplicateMatchBanner({
   result,
   usingExisting,
   onUseExisting,
   onKeepNew,
+  otpPrompt,
 }: Props) {
   if (!result.exactMatch && !result.sharedContactDetected) {
     return (
@@ -48,6 +65,31 @@ export default function DuplicateMatchBanner({
               Keep my new details
             </Button>
           </div>
+        </div>
+      ) : result.exactMatch ? (
+        <div className="space-y-3">
+          <div>
+            <p className="font-semibold">Existing enquiry found for these contact details</p>
+            <p className="mt-1 text-xs text-amber-900">
+              For your privacy, verify your email address with a one-time code to view and reuse your earlier enquiry
+              details, or continue filling in new details below.
+            </p>
+          </div>
+          {otpPrompt && (
+            <OtpVerifyField
+              label="Verify email to view saved details"
+              target={otpPrompt.target}
+              code={otpPrompt.code}
+              onCodeChange={otpPrompt.onCodeChange}
+              sentTo={otpPrompt.sentTo}
+              verified={otpPrompt.verified}
+              sending={otpPrompt.sending}
+              verifying={otpPrompt.verifying}
+              error={otpPrompt.error}
+              onSend={otpPrompt.onSend}
+              onVerify={otpPrompt.onVerify}
+            />
+          )}
         </div>
       ) : (
         <div>

@@ -3,7 +3,11 @@
 import { useCallback, useState } from "react";
 import { sendOtp, verifyOtp } from "../api";
 import type { OtpChannel } from "../types";
-import { validateOtpCode } from "../utils";
+import { normalizePhone, validateOtpCode } from "../utils";
+
+function formatOtpTarget(channel: OtpChannel, rawTarget: string): string {
+  return channel === "SMS" ? normalizePhone(rawTarget) : rawTarget.trim();
+}
 
 // Manages sending and verifying a one-time code for EMAIL or SMS (FR-ENQ-04, FR-ENQ-09, FR-PORT-04).
 export function useOtpChannel(channel: OtpChannel, purpose: string) {
@@ -25,7 +29,7 @@ export function useOtpChannel(channel: OtpChannel, purpose: string) {
 
   const requestCode = useCallback(
     async (rawTarget: string) => {
-      const target = rawTarget.trim();
+      const target = formatOtpTarget(channel, rawTarget);
       if (!target) {
         setError(channel === "EMAIL" ? "Enter your email address first." : "Enter your phone number first.");
         return false;
@@ -50,7 +54,7 @@ export function useOtpChannel(channel: OtpChannel, purpose: string) {
 
   const confirmCode = useCallback(
     async (rawTarget: string) => {
-      const target = rawTarget.trim();
+      const target = formatOtpTarget(channel, rawTarget);
       const validationMessage = validateOtpCode(code);
       if (validationMessage) {
         setError(validationMessage);
@@ -74,8 +78,8 @@ export function useOtpChannel(channel: OtpChannel, purpose: string) {
   );
 
   const isVerifiedFor = useCallback(
-    (rawTarget: string) => Boolean(otpToken) && verifiedTarget === rawTarget.trim(),
-    [otpToken, verifiedTarget],
+    (rawTarget: string) => Boolean(otpToken) && verifiedTarget === formatOtpTarget(channel, rawTarget),
+    [channel, otpToken, verifiedTarget],
   );
 
   return {

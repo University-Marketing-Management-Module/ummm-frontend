@@ -42,9 +42,9 @@ import type {
   PreferredContactMethod,
 } from "../types";
 import {
-  formatSourceLabel,
   isValidEmail,
   isValidPhone,
+  normalizePhone,
   normalizeSource,
   requiresGuardian,
   validateConsentAndOtpStep,
@@ -103,7 +103,7 @@ function EnquiryFlowInner() {
   });
 
   const { data: courses, loading: coursesLoading, error: coursesError } = useCourses();
-  const { sources } = useEnquirySources();
+  const { sources, matchedCampaign } = useEnquirySources(campaignParam || undefined);
   const emailOtp = useOtpChannel("EMAIL", OTP_PURPOSE.enquiryVerify);
   const phoneOtp = useOtpChannel("SMS", OTP_PURPOSE.enquiryVerify);
   const {
@@ -119,6 +119,15 @@ function EnquiryFlowInner() {
   } = useEnquiryActions();
 
   const iitUnavailable = forcedFallback || Boolean(coursesError);
+
+  useEffect(() => {
+    if (!matchedCampaign?.code) return;
+    setValues((prev) =>
+      prev.campaignId === matchedCampaign.code && prev.source === "CAMPAIGN"
+        ? prev
+        : { ...prev, campaignId: matchedCampaign.code, source: "CAMPAIGN" },
+    );
+  }, [matchedCampaign]);
 
   useEffect(() => {
     if (!preselectedCourseId || !courses) return;
@@ -210,7 +219,7 @@ function EnquiryFlowInner() {
       lastName: values.lastName.trim(),
       ageGroup: values.ageGroup,
       source: values.source,
-      phone: values.phone.trim(),
+      phone: normalizePhone(values.phone),
       email: values.email.trim(),
       helpMessage: values.helpMessage.trim() || undefined,
       programmeId: manualProgrammeMode || iitUnavailable ? undefined : values.programmeId || undefined,
@@ -230,7 +239,7 @@ function EnquiryFlowInner() {
         ? {
             guardianName: values.guardianName.trim(),
             relationship: values.relationship,
-            guardianPhone: values.guardianPhone.trim(),
+            guardianPhone: normalizePhone(values.guardianPhone),
             guardianEmail: values.guardianEmail.trim() || undefined,
             guardianConsent: values.guardianConsent,
             submittedByParent: values.submittedByParent,
@@ -549,7 +558,14 @@ function EnquiryFlowInner() {
                 variant="secondary"
                 loading={checkingDuplicate}
                 disabled={!isValidEmail(values.email) || !isValidPhone(values.phone)}
-                onClick={() => void runDuplicateCheck(values.email, values.phone)}
+                onClick={() => {
+                  const verifiedToken = emailOtp.isVerifiedFor(values.email)
+                    ? emailOtp.otpToken
+                    : phoneOtp.isVerifiedFor(values.phone)
+                      ? phoneOtp.otpToken
+                      : undefined;
+                  void runDuplicateCheck(values.email, values.phone, verifiedToken);
+                }}
               >
                 Check for existing enquiry
               </Button>
@@ -563,6 +579,25 @@ function EnquiryFlowInner() {
                 usingExisting={Boolean(values.duplicateOfRefNo)}
                 onUseExisting={handleUseExistingDetails}
                 onKeepNew={() => updateField("duplicateOfRefNo", "")}
+                otpPrompt={{
+                  target: values.email,
+                  code: emailOtp.code,
+                  onCodeChange: emailOtp.setCode,
+                  sentTo: emailOtp.sentTo,
+                  verified: emailOtp.isVerifiedFor(values.email),
+                  sending: emailOtp.sending,
+                  verifying: emailOtp.verifying,
+                  error: emailOtp.error,
+                  onSend: () => void emailOtp.requestCode(values.email),
+                  onVerify: () => {
+                    void (async () => {
+                      const token = await emailOtp.confirmCode(values.email);
+                      if (token) {
+                        await runDuplicateCheck(values.email, values.phone, token);
+                      }
+                    })();
+                  },
+                }}
               />
             )}
           </div>
@@ -595,8 +630,8 @@ function EnquiryFlowInner() {
             <Select
               label="How did you hear about us? *"
               value={values.source}
-              onChange={(event) => updateField("source", normalizeSource(event.target.value))}
-              options={sources.map((src) => ({ value: src, label: formatSourceLabel(src) }))}
+              onChange={(event) => updateField("source", event.target.value)}
+              options={sources.map((opt) => ({ value: opt.code, label: opt.name }))}
               error={mergedErrors.source}
             />
           </div>

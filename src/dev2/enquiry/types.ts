@@ -1,7 +1,14 @@
 // Data shapes matching ummm-backend dev2/enquiry/dto and Dev1/Dev4 shared contracts (API_CONTRACT.md).
 export type EntryPath = "KNOW_PROCESS" | "NEED_COUNSELLOR";
 
-export type SourceType = "WEB" | "SOCIAL_MEDIA" | "EVENT" | "WALK_IN" | "TELEPHONE" | "CAMPAIGN";
+export type SourceType =
+  | "WEB"
+  | "SOCIAL_MEDIA"
+  | "EVENT"
+  | "WALK_IN"
+  | "TELEPHONE"
+  | "CAMPAIGN"
+  | (string & {});
 
 export type AgeGroup = "18_OR_OVER" | "UNDER_18";
 
@@ -35,14 +42,28 @@ export type EnquirySummaryDto = {
   helpMessage?: string | null;
 };
 
+export type SourceOption = {
+  code: string;
+  name: string;
+};
+
+export type SourcesResponse = {
+  sources: SourceOption[];
+  events?: { id: number; name: string }[];
+  campaigns?: { code: string; name: string }[];
+  campaign?: { code: string; name: string } | null;
+};
+
 export type DuplicateCheckRequest = {
   email: string;
   phone: string;
+  otpToken?: string;
 };
 
 export type DuplicateCheckResponse = {
   exactMatch: boolean;
   sharedContactDetected: boolean;
+  otpRequired: boolean;
   matchedRefNo?: string | null;
   existingDetails?: EnquirySummaryDto | null;
 };

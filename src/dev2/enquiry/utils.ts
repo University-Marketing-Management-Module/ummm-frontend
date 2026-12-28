@@ -4,6 +4,30 @@ import type { EnquiryFormValues, FieldErrors, SourceType } from "./types";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s\-()]{7,20}$/;
 
+// Normalizes phone numbers to canonical format (e.g. "077 123-4567" -> "+94771234567") matching backend PhoneNormalizer.
+export function normalizePhone(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+
+  const hasPlus = trimmed.startsWith("+");
+  const digits = trimmed.replace(/[^0-9]/g, "");
+  if (!digits) return trimmed;
+
+  if (!hasPlus && digits.startsWith("00") && digits.length > 4) {
+    return `+${digits.slice(2)}`;
+  }
+  if (!hasPlus && digits.length === 10 && digits.startsWith("0")) {
+    return `+94${digits.slice(1)}`;
+  }
+  if (!hasPlus && digits.length === 11 && digits.startsWith("94")) {
+    return `+${digits}`;
+  }
+  if (!hasPlus && digits.length === 9 && digits.startsWith("7")) {
+    return `+94${digits}`;
+  }
+  return hasPlus ? `+${digits}` : digits;
+}
+
 // Checks whether an email address matches basic valid syntax.
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim());
