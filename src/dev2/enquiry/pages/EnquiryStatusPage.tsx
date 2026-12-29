@@ -122,6 +122,7 @@ function StatusTrackingInner() {
             onChange={(event) => {
               setTarget(event.target.value);
               otp.reset();
+              startAppOtp.reset();
             }}
             placeholder={channel === "EMAIL" ? "you@example.com" : "+94771234567"}
           />

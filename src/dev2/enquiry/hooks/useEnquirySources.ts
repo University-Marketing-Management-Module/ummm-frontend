@@ -2,21 +2,29 @@
 
 import { useAsync } from "@/shared/hooks/useAsync";
 import { getSources } from "../api";
-import { DEFAULT_SOURCES } from "../constants";
+import { DEFAULT_SOURCE_OPTIONS } from "../constants";
+import type { SourceOption, SourcesResponse } from "../types";
 
-// Loads enquiry sources from /api/v1/sources and falls back to DEFAULT_SOURCES if unavailable.
-export function useEnquirySources() {
-  const state = useAsync<string[]>(async () => {
+// Loads response.sources ({code, name}[]) and optional matched campaign from /api/v1/sources.
+export function useEnquirySources(cmp?: string) {
+  const state = useAsync<SourcesResponse>(async () => {
     try {
-      const list = await getSources();
-      return list.length > 0 ? list : DEFAULT_SOURCES;
+      const res = await getSources(cmp);
+      const valid = Array.isArray(res?.sources)
+        ? res.sources.filter((s): s is SourceOption => Boolean(s?.code && s?.name))
+        : [];
+      return {
+        ...res,
+        sources: valid.length > 0 ? valid : DEFAULT_SOURCE_OPTIONS,
+      };
     } catch {
-      return DEFAULT_SOURCES;
+      return { sources: DEFAULT_SOURCE_OPTIONS, campaign: null };
     }
-  }, []);
+  }, [cmp ?? ""]);
 
   return {
-    sources: state.data ?? DEFAULT_SOURCES,
+    sources: state.data?.sources ?? DEFAULT_SOURCE_OPTIONS,
+    matchedCampaign: state.data?.campaign ?? null,
     loading: state.loading,
   };
 }

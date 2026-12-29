@@ -18,6 +18,7 @@ import type {
   StaffEnquiryCreateRequest,
   StartApplicationResponse,
 } from "../types";
+import { normalizePhone } from "../utils";
 
 // Encapsulates duplicate checking, public enquiry submission, status lookup, and application start.
 export function useEnquiryActions() {
@@ -36,11 +37,15 @@ export function useEnquiryActions() {
   const [startingApp, setStartingApp] = useState(false);
   const [startAppError, setStartAppError] = useState<unknown>(null);
 
-  const runDuplicateCheck = useCallback(async (email: string, phone: string) => {
+  const runDuplicateCheck = useCallback(async (email: string, phone: string, otpToken?: string) => {
     setCheckingDuplicate(true);
     setDuplicateError(null);
     try {
-      const res = await checkDuplicateEnquiry({ email: email.trim(), phone: phone.trim() });
+      const res = await checkDuplicateEnquiry({
+        email: email.trim(),
+        phone: normalizePhone(phone),
+        otpToken: otpToken?.trim() || undefined,
+      });
       setDuplicateResult(res);
       return res;
     } catch (err: unknown) {

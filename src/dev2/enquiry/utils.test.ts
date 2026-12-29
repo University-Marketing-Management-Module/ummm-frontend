@@ -4,6 +4,7 @@ import type { EnquiryFormValues } from "./types";
 import {
   formatEnquiryStatus,
   formatSourceLabel,
+  normalizePhone,
   normalizeSource,
   requiresGuardian,
   validateConsentAndOtpStep,
@@ -91,5 +92,14 @@ describe("enquiry utils", () => {
     expect(OTP_PURPOSE.enquiryVerify).toBe("ENQUIRY_SUBMIT");
     expect(OTP_PURPOSE.enquiryStatus).toBe("ENQUIRY_STATUS");
     expect(OTP_PURPOSE.startApplication).toBe("START_APPLICATION");
+  });
+
+  it("normalizes local and international Sri Lankan phone numbers to canonical +94 format", () => {
+    expect(normalizePhone("0771234567")).toBe("+94771234567");
+    expect(normalizePhone("077 123-4567")).toBe("+94771234567");
+    expect(normalizePhone("94771234567")).toBe("+94771234567");
+    expect(normalizePhone("0094771234567")).toBe("+94771234567");
+    expect(normalizePhone("771234567")).toBe("+94771234567");
+    expect(normalizePhone("+94 77 123 4567")).toBe("+94771234567");
   });
 });

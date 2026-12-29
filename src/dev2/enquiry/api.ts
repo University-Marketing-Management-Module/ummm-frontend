@@ -1,4 +1,4 @@
-import { api } from "@/shared/lib/api-client";
+import { api, buildQuery } from "@/shared/lib/api-client";
 import type {
   DuplicateCheckRequest,
   DuplicateCheckResponse,
@@ -9,13 +9,14 @@ import type {
   OtpSendRequest,
   OtpVerifyRequest,
   OtpVerifyResponse,
+  SourcesResponse,
   StaffEnquiryCreateRequest,
   StartApplicationResponse,
 } from "./types";
 
-// Loads allowed enquiry sources from Dev4's public /api/v1/sources endpoint.
-export function getSources(): Promise<string[]> {
-  return api<string[]>("/sources", { auth: false });
+// Loads allowed enquiry sources, events, and optional ?cmp= campaign from Dev4's public /api/v1/sources endpoint.
+export function getSources(cmp?: string): Promise<SourcesResponse> {
+  return api<SourcesResponse>(`/sources${buildQuery({ cmp: cmp?.trim() })}`, { auth: false });
 }
 
 // Sends a one-time verification code through Dev1's public /api/v1/otp/send endpoint.
@@ -36,11 +37,12 @@ export function verifyOtp(request: OtpVerifyRequest): Promise<OtpVerifyResponse>
   });
 }
 
-// Checks for an existing enquiry matching email + phone (FR-ENQ-02).
+// Checks for an existing enquiry matching email + phone; passes optional otpToken to unlock personal details (FR-ENQ-02).
 export function checkDuplicateEnquiry(request: DuplicateCheckRequest): Promise<DuplicateCheckResponse> {
   return api<DuplicateCheckResponse>("/enquiries/duplicate-check", {
     method: "POST",
     body: JSON.stringify(request),
+    otpToken: request.otpToken,
     auth: false,
   });
 }

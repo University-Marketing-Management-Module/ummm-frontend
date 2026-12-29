@@ -1,5 +1,5 @@
 import type { BadgeTone } from "@/shared/components";
-import type { GuardianRelationship, SourceType } from "./types";
+import type { GuardianRelationship, SourceOption, SourceType } from "./types";
 
 // Fixed options, limits, notices, and step labels for the enquiry flow (FR-ENQ-01 to FR-ENQ-09).
 export const WIZARD_STEPS = [
@@ -33,6 +33,11 @@ export const SOURCE_LABELS: Record<string, string> = {
   TELEPHONE: "Telephone",
   CAMPAIGN: "Campaign / Advertisement",
 };
+
+export const DEFAULT_SOURCE_OPTIONS: SourceOption[] = DEFAULT_SOURCES.map((code) => ({
+  code,
+  name: SOURCE_LABELS[code] ?? code,
+}));
 
 export const GUARDIAN_RELATIONSHIPS: { value: GuardianRelationship; label: string; hint: string }[] = [
   { value: "MOTHER", label: "Mother", hint: "Parent" },
