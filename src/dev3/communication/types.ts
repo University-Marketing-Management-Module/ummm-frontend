@@ -1,35 +1,41 @@
+// Shapes match the backend DTOs in com.ummm.dev3.communication.dto.
 export interface Message {
   id: number;
-  to?: string;
-  channel?: string;
-  status?: "Sent" | "Pending" | "Failed";
-  templateCode?: string;
-  createdAt?: string;
+  messageId: string;
+  recipient: string;
+  subject: string | null;
+  channel: string;
+  status: "SENT" | "PENDING" | "FAILED";
+  errorMessage: string | null;
+  createdAt: string;
+  sentAt: string | null;
 }
 
-export interface ChatbotSession {
-  id: number;
-  status?: string;
-  handoverReason?: string;
-  createdAt?: string;
-}
-
-export interface ChatbotMessage {
-  content: string;
-  sender?: string;
+export interface SendMessage {
+  refNo: string;
+  subject: string;
+  messageBody: string;
 }
 
 export interface ReminderRule {
-  id?: number;
-  name?: string;
-  waitingPeriod?: number;
-  enabled?: boolean;
+  code: string;
+  waitingDays: number;
+  enabled: boolean;
 }
 
 export interface EngagementReport {
-  [key: string]: unknown;
+  from: string;
+  to: string;
+  messagesSent: number;
+  messagesFailed: number;
+  deliveryRate: number;
+  remindersSent: number;
+  chatbotSessions: number;
+  escalations: number;
 }
 
-export interface ApplicantOverview {
-  [key: string]: unknown;
+export interface ChatReply {
+  sessionId: string;
+  reply: string;
+  handedOver: boolean;
 }
