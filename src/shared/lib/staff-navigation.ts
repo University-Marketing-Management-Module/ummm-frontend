@@ -41,4 +41,7 @@ export const STAFF_NAV_ITEMS = [
   { key: "marketing", href: "/staff/marketing", label: "Marketing", group: "Operations", icon: "marketing" },
   { key: "documents", href: "/staff/documents", label: "Documents", group: "Records", icon: "documents" },
   ...DEV5_NAV_TABS.filter((tab) => tab.group === "Records"),
+  { key: "messages", href: "/staff/messages", label: "Messages", group: "Operations", icon: "enquiries" },
+  { key: "engagement", href: "/staff/engagement", label: "Engagement", group: "Records", icon: "dashboard" },
+  { key: "reminder-rules", href: "/staff/reminder-rules", label: "Reminders", group: "Setup", icon: "settings" },
 ] as const;
